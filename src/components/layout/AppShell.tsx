@@ -1,0 +1,57 @@
+import { useEffect } from 'react';
+import { Outlet } from 'react-router-dom';
+import Sidebar from './Sidebar';
+import BottomNav from './BottomNav';
+import PlayerBar from './PlayerBar';
+import QueuePanel from '@/components/player/QueuePanel';
+import Toaster from '@/components/ui/Toaster';
+import OfflineBanner from '@/components/ui/OfflineBanner';
+import FileDropOverlay from '@/components/local/FileDropOverlay';
+import PwaPrompt from '@/components/pwa/PwaPrompt';
+import NowPlaying from '@/components/player/NowPlaying';
+import { useLocalStore } from '@/store/localStore';
+import { startAudioEngine } from '@/player/audioEngine';
+import { useKeyboardShortcuts } from '@/player/useKeyboardShortcuts';
+
+/**
+ * Grundlayout: Desktop = Sidebar | Hauptbereich | (Warteschlange), Player unten.
+ * Mobil (< md): Hauptbereich, darunter Player und Bottom-Navigation.
+ */
+export default function AppShell() {
+  useEffect(() => startAudioEngine(), []);
+  useEffect(() => {
+    void useLocalStore.getState().load();
+  }, []);
+  useKeyboardShortcuts();
+
+  return (
+    <div className="flex h-full flex-col">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-ember-500 focus:px-4 focus:py-2 focus:text-ink-950"
+      >
+        Zum Inhalt springen
+      </a>
+      <OfflineBanner />
+      <div className="flex min-h-0 flex-1 gap-2 p-0 md:p-2">
+        <Sidebar />
+        <main
+          id="main"
+          tabIndex={-1}
+          className="min-w-0 flex-1 overflow-y-auto bg-gradient-to-b from-ink-800 to-ink-900 md:rounded-xl"
+        >
+          <div className="mx-auto max-w-7xl px-4 py-6 md:px-8">
+            <Outlet />
+          </div>
+        </main>
+        <QueuePanel />
+      </div>
+      <PlayerBar />
+      <BottomNav />
+      <Toaster />
+      <FileDropOverlay />
+      <PwaPrompt />
+      <NowPlaying />
+    </div>
+  );
+}

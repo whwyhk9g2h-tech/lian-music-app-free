@@ -1,0 +1,127 @@
+import TrackCard from '@/components/music/TrackCard';
+import Shelf from '@/components/music/Shelf';
+import SetupNotice from '@/components/music/SetupNotice';
+import { CardGrid, GenreTile } from '@/components/music/Cards';
+import ErrorState from '@/components/ui/ErrorState';
+import Cover from '@/components/ui/Cover';
+import Icon from '@/components/ui/Icon';
+import { demoTracks } from '@/providers/demo';
+import { jamendoProvider } from '@/providers/jamendo';
+import { availableProviders } from '@/providers';
+import { ProviderError, type MusicProvider, type ShelfDef } from '@/providers/types';
+import { useAsync, useDocumentTitle } from '@/lib/hooks';
+import { useLibraryStore } from '@/store/libraryStore';
+import { usePlayerStore } from '@/store/playerStore';
+
+function greeting(): string {
+  const h = new Date().getHours();
+  if (h < 11) return 'Guten Morgen';
+  if (h < 18) return 'Guten Tag';
+  return 'Guten Abend';
+}
+
+/** Kompakte Kacheln der zuletzt gehörten Titel (aus dem lokalen Verlauf). */
+function RecentlyPlayed() {
+  const history = useLibraryStore((s) => s.history);
+  const catalog = useLibraryStore((s) => s.tracks);
+  const tracks = history.map((h) => catalog[h.id]).filter(Boolean).slice(0, 6);
+  if (!tracks.length) return null;
+  return (
+    <section aria-labelledby="recent-heading">
+      <h2 id="recent-heading" className="sr-only">
+        Zuletzt gehört
+      </h2>
+      <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        {tracks.map((t, i) => (
+          <li key={t.id}>
+            <button
+              type="button"
+              onClick={() => usePlayerStore.getState().playTracks(tracks, i)}
+              className="group flex w-full items-center gap-3 overflow-hidden rounded-md bg-ink-700/50 pr-3 text-left transition-colors hover:bg-ink-600/70"
+              aria-label={`„${t.title}“ von ${t.artistName} abspielen`}
+            >
+              <Cover src={t.coverUrl} className="size-14 shrink-0" rounded="" />
+              <span className="min-w-0 flex-1 truncate font-semibold">{t.title}</span>
+              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-ember-500 text-ink-950 opacity-0 shadow transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+                <Icon name="play" size={16} />
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function TrackShelf({ shelf }: { shelf: ShelfDef }) {
+  const res = useAsync((signal) => shelf.load({ limit: 10, signal }), [shelf.id]);
+  return (
+    <Shelf id={`${shelf.id}-heading`} title={shelf.title} loading={res.loading} error={res.error} onRetry={res.reload} empty={res.data?.length === 0}>
+      <CardGrid>
+        {res.data?.map((t, i) => (
+          <TrackCard key={t.id} tracks={res.data!} index={i} />
+        ))}
+      </CardGrid>
+    </Shelf>
+  );
+}
+
+/**
+ * Alle Regale einer Quelle. Ist die Quelle grundsätzlich nicht nutzbar (z.B. Jamendo-Key gesperrt),
+ * erscheint statt mehrerer gleicher Fehlermeldungen nur ein Hinweis.
+ */
+function ProviderShelves({ provider }: { provider: MusicProvider }) {
+  const shelves = provider.getShelves?.() ?? [];
+  const probe = useAsync((signal) => shelves[0].load({ limit: 10, signal }), [provider.id]);
+  if (probe.error instanceof ProviderError && probe.error.kind === 'not-configured') {
+    return (
+      <section aria-label={provider.displayName}>
+        <ErrorState error={probe.error} compact />
+      </section>
+    );
+  }
+  return (
+    <>
+      {shelves.map((s) => (
+        <TrackShelf key={s.id} shelf={s} />
+      ))}
+    </>
+  );
+}
+
+export default function HomePage() {
+  useDocumentTitle(undefined);
+  const sources = availableProviders().filter((p) => p.getShelves);
+  const genreSources = availableProviders().filter((p) => p.getGenres);
+
+  return (
+    <div className="space-y-10">
+      <h1 className="text-3xl font-bold tracking-tight md:text-4xl">{greeting()}</h1>
+      <RecentlyPlayed />
+
+      {sources.map((p) => (
+        <ProviderShelves key={p.id} provider={p} />
+      ))}
+
+      {genreSources.map((p) => (
+        <Shelf key={p.id} id={`genres-${p.id}`} title={genreSources.length > 1 ? `Genres auf ${p.displayName}` : 'Genres'}>
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+            {p.getGenres!().map((g) => (
+              <GenreTile key={g.id} genre={g} provider={p.id} />
+            ))}
+          </div>
+        </Shelf>
+      ))}
+
+      <Shelf id="demo-heading" title="Demo-Tracks" aside={<span className="text-xs text-mist-500">Selbst erzeugt · CC0</span>}>
+        <CardGrid>
+          {demoTracks.map((t, i) => (
+            <TrackCard key={t.id} tracks={demoTracks} index={i} />
+          ))}
+        </CardGrid>
+      </Shelf>
+
+      {!jamendoProvider.isAvailable() && <SetupNotice />}
+    </div>
+  );
+}

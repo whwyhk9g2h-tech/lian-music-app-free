@@ -1,0 +1,8 @@
+# Einheitliche Zeilenenden (LF) im Repository, egal ob unter Windows, macOS oder Linux bearbeitet
+* text=auto eol=lf
+
+# Binärdateien nie verändern
+*.wav binary
+*.png binary
+*.jpg binary
+*.ico binary

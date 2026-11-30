@@ -1,0 +1,21 @@
+# Cloudflare Pages: HTTP-Header (https://developers.cloudflare.com/pages/configuration/headers/)
+
+# Service Worker und Manifest nie lange cachen, sonst kommen Updates nicht an
+/sw.js
+  Cache-Control: no-cache
+/manifest.webmanifest
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
+
+# Gehashte Build-Dateien dürfen "für immer" gecacht werden
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/workbox-*.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  X-Frame-Options: DENY
