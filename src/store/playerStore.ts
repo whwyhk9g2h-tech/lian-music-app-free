@@ -67,14 +67,14 @@ export const usePlayerStore = create<PlayerState>()(
       const applyQueue = (q: Q.QueueState, extra: Partial<PlayerState> = {}) => {
         const before = Q.currentItem(queueOf(get()))?.uid;
         const after = Q.currentItem(q);
-        if (after && after.uid === before) {
+        if (after && after.uid === before && !after.track.live) {
           set({ ...q, ...extra, currentTime: 0, seekRequest: { time: 0 } });
         } else {
           set({ ...q, ...extra, currentTime: 0, duration: after?.track.duration ?? 0 });
         }
       };
 
-      const stopAtEnd = () => set({ isPlaying: false, currentTime: 0, seekRequest: { time: 0 } });
+      const stopAtEnd = () => set({ isPlaying: false, currentTime: 0, seekRequest: Q.currentItem(queueOf(get()))?.track.live ? null : { time: 0 } });
 
       return {
         ...Q.emptyQueue(),
@@ -106,11 +106,14 @@ export const usePlayerStore = create<PlayerState>()(
           else applyQueue(r.state);
         },
         prev: () => {
-          const r = Q.prev(queueOf(get()), get().currentTime);
+          // Bei Live-Streams gibt es keinen "Titelanfang" → immer zum vorherigen Sender
+          const live = Q.currentItem(queueOf(get()))?.track.live;
+          const r = Q.prev(queueOf(get()), live ? 0 : get().currentTime);
           if (r.restart) get().seek(0);
           else applyQueue(r.state);
         },
         seek: (time) => {
+          if (Q.currentItem(queueOf(get()))?.track.live) return; // Live-Streams kann man nicht spulen
           const { duration } = get();
           const t = Math.max(0, duration > 0 ? Math.min(time, duration) : time);
           set({ currentTime: t, seekRequest: { time: t } });

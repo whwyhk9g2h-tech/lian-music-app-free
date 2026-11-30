@@ -64,6 +64,14 @@ export default function AboutPage() {
           heruntergeladen wird nichts.
         </p>
         <p>
+          <strong className="text-mist-100">Radio:</strong> Das Senderverzeichnis stammt von{' '}
+          <a href="https://www.radio-browser.info" target="_blank" rel="noopener noreferrer" className={ext}>
+            radio-browser.info
+          </a>
+          , einer freien, von der Community gepflegten Datenbank. Tonfluss spielt die öffentlichen Live-Streams der Sender direkt von deren
+          eigenen Servern ab, nimmt nichts auf und speichert nichts. Die Rechte an den Programmen liegen bei den jeweiligen Sendern.
+        </p>
+        <p>
           <strong className="text-mist-100">Demo-Tracks:</strong> „Morgenlicht“, „Neonpuls“ und „Kupferwald“ wurden für Tonfluss
           vollständig synthetisch erzeugt und stehen unter{' '}
           <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.de" target="_blank" rel="noopener noreferrer" className={ext}>
@@ -85,8 +93,9 @@ export default function AboutPage() {
             deines Browsers. Sie verlassen dein Gerät nicht.
           </li>
           <li>
-            Für Suche und Musik fragt die App die Schnittstellen von Audius (api.audius.co und deren Content-Server) und – falls
-            eingerichtet – Jamendo (api.jamendo.com) an. Dabei werden Suchbegriffe und deine IP-Adresse an diese Dienste übertragen; es
+            Für Suche und Musik fragt die App die Schnittstellen von Audius (api.audius.co und deren Content-Server), Radio Browser
+            (api.radio-browser.info) sowie – falls eingerichtet – Jamendo (api.jamendo.com) an; Radiosender werden direkt von den Servern der
+            Sender gestreamt. Dabei werden Suchbegriffe und deine IP-Adresse an diese Dienste übertragen; es
             gelten deren Datenschutzerklärungen (verlinkt auf{' '}
             <a href="https://audius.co" target="_blank" rel="noopener noreferrer" className={ext}>
               audius.co

@@ -1,7 +1,7 @@
 /** Gemeinsames Datenmodell, unabhängig von der Musikquelle. */
 
 /** Kennung der Quelle. Neue Quellen (z.B. 'audius') hier ergänzen. */
-export type ProviderId = 'demo' | 'jamendo' | 'audius' | 'local';
+export type ProviderId = 'demo' | 'jamendo' | 'audius' | 'radio' | 'local';
 
 /** Global eindeutige ID: `${provider}:${nativeId}` */
 export type GlobalId = `${ProviderId}:${string}`;
@@ -32,6 +32,8 @@ export interface Track {
   /** Link zur Originalquelle (Namensnennung) */
   sourceUrl?: string;
   releaseDate?: string;
+  /** Live-Stream (Radiosender): keine Dauer, kein Spulen */
+  live?: boolean;
 }
 
 export interface Artist {

@@ -8,7 +8,7 @@ export default function BottomNav() {
       aria-label="Hauptnavigation"
       className="border-t border-ink-700 bg-ink-950/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
     >
-      <ul className="grid grid-cols-3">
+      <ul className="grid grid-cols-4">
         {navItems.map((item) => (
           <li key={item.to}>
             <NavLink

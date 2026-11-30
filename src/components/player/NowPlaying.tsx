@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import Cover from '@/components/ui/Cover';
 import Icon, { type IconName } from '@/components/ui/Icon';
 import LikeButton from '@/components/music/LikeButton';
-import { SeekBar, SourceBadge } from '@/components/layout/PlayerBar';
+import { LiveBadge, SeekBar, SourceBadge } from '@/components/layout/PlayerBar';
 import { selectCurrent, usePlayerStore } from '@/store/playerStore';
 
 /**
@@ -108,7 +108,13 @@ export default function NowPlaying() {
           <LikeButton track={t} size={24} />
         </div>
 
-        <SeekBar disabled={false} />
+        {t.live ? (
+          <div className="flex justify-center">
+            <LiveBadge />
+          </div>
+        ) : (
+          <SeekBar disabled={false} />
+        )}
 
         <div className="flex items-center justify-between">
           <BigButton icon="shuffle" label="Zufallswiedergabe" pressed={shuffle} onClick={s.toggleShuffle} />

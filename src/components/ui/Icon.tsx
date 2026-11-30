@@ -18,6 +18,7 @@ const paths = {
   plus: 'M12 5v14M5 12h14',
   music: 'M9 18V5l11-2v13M9 18a3 3 0 1 1-3-3 3 3 0 0 1 3 3zm11-2a3 3 0 1 1-3-3 3 3 0 0 1 3 3z',
   close: 'M6 6l12 12M18 6 6 18',
+  radio: 'M4 9h16v11H4zM8 9l9-5M9 13a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM14 13h3M14 16h3',
   chevronDown: 'M6 9l6 6 6-6',
   more: 'M5 12h.01M12 12h.01M19 12h.01',
   grip: 'M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01',

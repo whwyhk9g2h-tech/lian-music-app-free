@@ -9,7 +9,7 @@ import { navItems } from './navItems';
 
 export default function Sidebar() {
   const playlists = useLibraryStore((s) => s.playlists);
-  const likedCount = useLibraryStore((s) => s.liked.length);
+  const likedCount = useLibraryStore((s) => s.liked.filter((l) => !l.id.startsWith('radio:')).length);
   const tracks = useLibraryStore((s) => s.tracks);
   const localCount = useLocalStore((s) => s.items.length);
   const navigate = useNavigate();

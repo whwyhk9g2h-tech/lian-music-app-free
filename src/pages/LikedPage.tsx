@@ -9,7 +9,8 @@ export default function LikedPage() {
   useDocumentTitle('Lieblingssongs');
   const liked = useLibraryStore((s) => s.liked);
   const catalog = useLibraryStore((s) => s.tracks);
-  const tracks = liked.map((l) => catalog[l.id]).filter(Boolean);
+  // Radiosender haben ihren eigenen Bereich ("Deine Lieblingssender" auf der Radio-Seite)
+  const tracks = liked.map((l) => catalog[l.id]).filter((t) => t && !t.live);
   const total = tracks.reduce((s, t) => s + t.duration, 0);
 
   return (

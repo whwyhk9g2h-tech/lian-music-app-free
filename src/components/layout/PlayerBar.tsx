@@ -60,7 +60,13 @@ export default function PlayerBar() {
 
       <div className="flex flex-col items-center gap-1">
         <Controls disabled={!track} />
-        <ProgressBar disabled={!track} />
+        {track?.live ? (
+          <div className="hidden md:block">
+            <LiveBadge />
+          </div>
+        ) : (
+          <ProgressBar disabled={!track} />
+        )}
       </div>
 
       <div className="hidden items-center justify-end gap-2 md:flex">
@@ -205,9 +211,20 @@ export function SeekBar({ disabled, className = '' }: { disabled: boolean; class
   );
 }
 
+/** Anzeige statt Fortschrittsbalken bei Live-Streams (Radio). */
+export function LiveBadge() {
+  return (
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-red-500/15 px-2.5 py-0.5 text-xs font-bold tracking-wider text-red-300" aria-label="Live-Übertragung">
+      <span className="size-1.5 animate-pulse rounded-full bg-red-400" aria-hidden="true" /> LIVE
+    </span>
+  );
+}
+
 function MobileProgress() {
   const currentTime = usePlayerStore((s) => s.currentTime);
   const duration = usePlayerStore((s) => s.duration);
+  const live = usePlayerStore((s) => s.items[s.index]?.track.live);
+  if (live) return null;
   const pct = duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0;
   return (
     <div className="absolute inset-x-0 top-0 h-0.5 bg-ink-700 md:hidden" aria-hidden="true">

@@ -80,8 +80,14 @@ export function startAudioEngine(createAudio: () => HTMLAudioElement = () => new
     if ((cur?.uid ?? null) !== loadedUid) {
       void load(cur);
     } else if (s.isPlaying !== p.isPlaying) {
-      if (s.isPlaying) safePlay();
-      else audio.pause();
+      if (s.isPlaying) {
+        // Live-Stream nach Pause neu verbinden, sonst läuft er zeitversetzt aus dem Puffer weiter
+        if (cur?.track.live && audio.src) {
+          switching = true;
+          audio.src = audio.src;
+        }
+        safePlay();
+      } else audio.pause();
     }
     if (s.volume !== p.volume) audio.volume = s.volume;
     if (s.muted !== p.muted) audio.muted = s.muted;

@@ -13,6 +13,8 @@ React · TypeScript · Vite · Tailwind CSS · Zustand · läuft komplett im Gra
 - **Entdecken:** „Trends auf Audius“, „Neue Talente auf Audius“, „Beliebt“ und „Neu“ auf Jamendo, Genres beider
   Quellen, Suche nach Songs, Künstlern, Alben, Playlists und Genres über alle Quellen (mit Debounce und Ladezustand),
   Detailseiten für Album, Künstler, Genre und Playlist.
+- **Radio:** Zehntausende Live-Radiosender weltweit (über das offene Verzeichnis radio-browser.info, ohne Key).
+  Suche nach Name (weltweit), Stöbern nach Land und Genre, Lieblingssender, Zappen mit Weiter/Zurück, LIVE-Anzeige.
 - **Bibliothek:** Songs liken, Playlists erstellen, umbenennen, löschen und per Drag & Drop sortieren (Maus, Touch,
   Tastatur), „Zuletzt gehört“.
 - **Eigene Dateien:** MP3, M4A, FLAC, OGG, WAV … hinzufügen (Button oder auf die App ziehen). Titel, Künstler, Album
@@ -60,7 +62,7 @@ Demo-Tracks und eigene Dateien. Der Jamendo-Key schaltet zusätzlich die Creativ
 | Befehl | Zweck |
 |---|---|
 | `npm run dev` | Entwicklungsserver mit Hot Reload (http://localhost:5173) |
-| `npm test` | 124 Unit-Tests (Vitest) |
+| `npm test` | 141 Unit-Tests (Vitest) |
 | `npm run typecheck` | TypeScript prüfen |
 | `npm run build` | Produktions-Build nach `dist/` inkl. Service Worker |
 | `npm run preview` | Produktions-Build lokal testen (http://localhost:4173), z.B. PWA/Offline |
@@ -170,6 +172,15 @@ npx vercel --prod          # Produktions-Deployment
 - Bitte die aktuellen [API-Bedingungen von Audius](https://docs.audius.org/) selbst prüfen, vor allem vor einer
   öffentlichen oder kommerziellen Nutzung.
 
+### Radiosender
+
+- Senderverzeichnis von [radio-browser.info](https://www.radio-browser.info): eine freie, von der Community
+  gepflegte Datenbank, ausdrücklich für Apps gedacht und ohne Key.
+- Tonfluss spielt nur die **öffentlichen Live-Streams** direkt von den Servern der Sender ab. Es wird nichts
+  aufgezeichnet, gespeichert oder weiterverbreitet. Die Rechte an den Programmen liegen bei den Sendern.
+- **TuneIn** ist nicht eingebaut: TuneIn hat keine offene, kostenlose Schnittstelle, und das Abgreifen der Sender
+  verstieße gegen die Nutzungsbedingungen.
+
 ### Weitere Inhalte
 
 | Inhalt | Lizenz |
@@ -229,6 +240,21 @@ Die Kürzel sind inaktiv, solange ein Eingabefeld fokussiert ist. Auf Buttons be
   `/playlists/{id}/tracks`, `/tracks/{id}/stream`.
 - **Cover-Ausfallsicherheit:** Audius verteilt Bilder über viele unabhängige Server. Lädt ein Cover nicht oder dauert
   es länger als 6 s, probiert die App automatisch die von der API genannten Ersatz-Server (`src/lib/coverMirrors.ts`).
+
+### Radio
+
+- **Code:** `src/providers/radio/`: `client.ts` (mehrere Radio-Browser-Server mit automatischem Ausweichen, Cache),
+  `mappers.ts` (Sender → Live-Track, Filter), `index.ts` (Suche, Top-Sender, Länder, Genres). Seite: `src/pages/RadioPage.tsx`.
+- **Nur zuverlässig abspielbare Sender:** HTTPS-Streams (http blockieren Browser auf HTTPS-Seiten), kein HLS
+  (`.m3u8` braucht in Chrome eine Zusatzbibliothek), bekannte Codecs (MP3/AAC/OGG/Opus), zuletzt erreichbar.
+  Dubletten mit gleichem Namen werden zusammengefasst.
+- **Abspielen:** Die Stream-Adresse wird über `/json/url/<id>` geholt. Das zählt laut Radio-Browser-Richtlinien den
+  Klick. Die Senderliste wird zur Warteschlange, sodass man mit Weiter/Zurück **zappen** kann.
+- **Live im Player:** kein Fortschrittsbalken und kein Spulen, stattdessen eine „LIVE“-Anzeige. „Zurück“ wechselt
+  immer zum vorherigen Sender. Nach einer Pause verbindet sich der Stream neu, statt zeitversetzt zu spielen.
+- **Land:** Die Voreinstellung kommt aus der Browsersprache (z.B. `de-CH` → Schweiz) und wird gespeichert.
+  Die **Namenssuche läuft weltweit**, der Länderfilter gilt beim Stöbern und für Genres.
+- **Lieblingssender:** über das Herz. Sie erscheinen oben auf der Radio-Seite, nicht unter „Lieblingssongs“.
 
 ### Bibliothek
 
@@ -309,8 +335,9 @@ was eine Quelle anbietet. Audius (`src/providers/audius/`) ist ein vollständige
 
 ## Tests
 
-`npm test`: 124 Unit-Tests mit Vitest in der Node-Umgebung, ohne Browser. Dazu kommt
-`providers/audius/audius.test.ts` (Mapper, Filter, Lizenzen, Cover-Ersatzserver, Fehler, Stream-URL).
+`npm test`: 141 Unit-Tests mit Vitest in der Node-Umgebung, ohne Browser. Dazu kommen
+`providers/audius/audius.test.ts` (Mapper, Filter, Lizenzen, Cover-Ersatzserver, Fehler, Stream-URL) und
+`providers/radio/radio.test.ts` (Sender-Filter, Dubletten, Server-Ausweichen, Klick-Zählung, Land aus der Sprache).
 
 | Datei | Inhalt |
 |---|---|

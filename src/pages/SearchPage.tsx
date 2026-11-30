@@ -4,6 +4,7 @@ import Icon from '@/components/ui/Icon';
 import ErrorState, { describeError } from '@/components/ui/ErrorState';
 import { RowSkeletons, CardSkeletons } from '@/components/ui/Skeletons';
 import TrackList from '@/components/music/TrackList';
+import StationGrid from '@/components/radio/StationGrid';
 import { AlbumCard, ArtistCard, CardGrid, GenreTile, genrePath } from '@/components/music/Cards';
 import { availableProviders } from '@/providers';
 import { searchAll } from '@/providers/search';
@@ -46,6 +47,9 @@ export default function SearchPage() {
   const typing = input.trim() !== query;
   const busy = result.loading || typing;
   const data = result.data;
+  // Radiosender (Live) bekommen einen eigenen Abschnitt
+  const songs = data?.tracks.filter((t) => !t.live) ?? [];
+  const stations = data?.tracks.filter((t) => t.live) ?? [];
   const nothing = data && !data.tracks.length && !data.artists.length && !data.albums.length && !matchingGenres.length;
 
   return (
@@ -130,12 +134,25 @@ export default function SearchPage() {
               </ul>
             </section>
           )}
-          {data.tracks.length > 0 && (
+          {songs.length > 0 && (
             <section aria-labelledby="res-tracks">
               <h2 id="res-tracks" className="mb-3 text-xl font-bold">
                 Songs
               </h2>
-              <TrackList tracks={data.tracks.slice(0, 10)} label="Gefundene Songs" />
+              <TrackList tracks={songs.slice(0, 10)} label="Gefundene Songs" />
+            </section>
+          )}
+          {stations.length > 0 && (
+            <section aria-labelledby="res-stations">
+              <div className="mb-3 flex items-baseline justify-between gap-4">
+                <h2 id="res-stations" className="text-xl font-bold">
+                  Radiosender
+                </h2>
+                <Link to={`/radio?q=${encodeURIComponent(query)}`} className="text-sm text-mist-500 hover:text-mist-100 hover:underline">
+                  Alle im Radio anzeigen
+                </Link>
+              </div>
+              <StationGrid stations={stations.slice(0, 6)} label="Gefundene Radiosender" />
             </section>
           )}
           {data.artists.length > 0 && (

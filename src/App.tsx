@@ -10,6 +10,7 @@ import GenrePage from '@/pages/GenrePage';
 import LikedPage from '@/pages/LikedPage';
 import LocalFilesPage from '@/pages/LocalFilesPage';
 import AboutPage from '@/pages/AboutPage';
+import RadioPage from '@/pages/RadioPage';
 import NotFoundPage from '@/pages/NotFoundPage';
 
 export default function App() {
@@ -26,6 +27,7 @@ export default function App() {
         <Route path="playlist/:id" element={<PlaylistPage />} />
         <Route path="genre/:tag" element={<GenrePage />} />
         <Route path="about" element={<AboutPage />} />
+        <Route path="radio" element={<RadioPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

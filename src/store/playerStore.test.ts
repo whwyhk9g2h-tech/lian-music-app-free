@@ -116,6 +116,17 @@ describe('playerStore', () => {
     expect(st().isPlaying).toBe(false);
   });
 
+  it('Live-Streams: kein Spulen, "Zurück" wechselt immer zum vorherigen Sender', () => {
+    const stations = fakeTracks(3).map((t) => ({ ...t, live: true, duration: 0 }));
+    st().playTracks(stations, 1);
+    st().setProgress(120);
+    st().seek(10);
+    st().seekBy(5);
+    expect(st().seekRequest).toBeNull();
+    st().prev();
+    expect(curTitle()).toBe('Track 1');
+  });
+
   it('Entfernen des letzten Titels stoppt die Wiedergabe', () => {
     st().playTracks(fakeTracks(1));
     st().removeFromQueue(0);
