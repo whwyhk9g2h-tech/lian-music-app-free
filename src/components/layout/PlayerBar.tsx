@@ -15,7 +15,7 @@ export default function PlayerBar() {
   return (
     <section
       aria-label="Player"
-      className="relative grid grid-cols-[1fr_auto] items-center gap-4 border-t border-ink-700 bg-ink-950 px-4 py-2.5 md:grid-cols-[1fr_2fr_1fr] md:border-0 md:py-3"
+      className="relative grid grid-cols-[1fr_auto] items-center gap-4 glass-strong border-t px-4 py-2.5 md:mx-2 md:mb-2 md:grid-cols-[1fr_2fr_1fr] md:rounded-2xl md:border md:py-3"
     >
       <MobileProgress />
 
@@ -119,7 +119,7 @@ function Controls({ disabled }: { disabled: boolean }) {
         onClick={togglePlay}
         disabled={disabled}
         aria-label={isPlaying ? 'Pause' : 'Abspielen'}
-        className="relative grid size-10 place-items-center rounded-full bg-mist-100 text-ink-950 transition-transform hover:scale-105 active:scale-95 disabled:opacity-50 disabled:hover:scale-100"
+        className="btn-neon relative grid size-10 place-items-center rounded-full transition-transform hover:scale-105 active:scale-95 disabled:opacity-50 disabled:shadow-none disabled:hover:scale-100"
       >
         <Icon name={isPlaying ? 'pause' : 'play'} />
         {buffering && isPlaying && (
@@ -228,7 +228,7 @@ function MobileProgress() {
   const pct = duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0;
   return (
     <div className="absolute inset-x-0 top-0 h-0.5 bg-ink-700 md:hidden" aria-hidden="true">
-      <div className="h-full bg-ember-500" style={{ width: `${pct}%` }} />
+      <div className="h-full bg-gradient-to-r from-ember-500 to-dusk-500 shadow-[0_0_8px_var(--color-ember-500)]" style={{ width: `${pct}%` }} />
     </div>
   );
 }

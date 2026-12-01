@@ -37,12 +37,12 @@ function RecentlyPlayed() {
             <button
               type="button"
               onClick={() => usePlayerStore.getState().playTracks(tracks, i)}
-              className="group flex w-full items-center gap-3 overflow-hidden rounded-lg bg-white/[0.06] pr-3 text-left shadow-sm backdrop-blur transition-colors hover:bg-white/[0.12]"
+              className="glass glow-hover group flex w-full items-center gap-3 overflow-hidden rounded-xl pr-3 text-left hover:bg-white/[0.1]"
               aria-label={`„${t.title}“ von ${t.artistName} abspielen`}
             >
               <Cover src={t.coverUrl} className="size-12 shrink-0 md:size-14" rounded="" />
               <span className="line-clamp-2 min-w-0 flex-1 text-xs font-semibold leading-tight md:text-sm">{t.title}</span>
-              <span className="hidden size-9 shrink-0 place-items-center rounded-full bg-ember-500 text-ink-950 opacity-0 md:grid shadow transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+              <span className="btn-neon hidden size-9 shrink-0 place-items-center rounded-full opacity-0 md:grid shadow transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
                 <Icon name="play" size={16} />
               </span>
             </button>
@@ -100,9 +100,9 @@ export default function HomePage() {
         {/* weicher Farbschimmer hinter der Begrüssung */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-10 left-0 h-56 w-full max-w-3xl bg-[radial-gradient(45%_60%_at_15%_40%,rgba(255,138,76,0.22),transparent),radial-gradient(40%_60%_at_60%_30%,rgba(139,124,246,0.28),transparent)] blur-2xl"
+          className="pointer-events-none absolute -top-10 left-0 h-56 w-full max-w-3xl bg-[radial-gradient(45%_60%_at_15%_40%,rgba(34,211,238,0.22),transparent),radial-gradient(40%_60%_at_60%_30%,rgba(168,85,247,0.28),transparent)] blur-2xl"
         />
-        <h1 className="relative text-3xl font-extrabold tracking-tight md:text-5xl">{greeting()}</h1>
+        <h1 className="text-neon relative text-4xl font-bold tracking-tight md:text-6xl">{greeting()}</h1>
         <p className="relative mt-1.5 text-mist-300">Was möchtest du heute hören?</p>
       </header>
       <RecentlyPlayed />

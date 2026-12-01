@@ -28,7 +28,7 @@ export default function TrackCard({ tracks, index }: TrackCardProps) {
 
   return (
     <article
-      className={`group relative rounded-xl p-2.5 transition-all duration-200 hover:-translate-y-0.5 hover:bg-white/[0.06] ${active ? 'bg-white/[0.06]' : ''}`}
+      className={`glow-hover group relative rounded-xl p-2.5 hover:-translate-y-0.5 hover:bg-white/[0.05] ${active ? 'bg-white/[0.05] shadow-[0_0_0_1px_rgb(103_232_249/0.4)]' : ''}`}
     >
       <div className="relative overflow-hidden rounded-lg shadow-lg shadow-black/40">
         <Cover
@@ -39,7 +39,7 @@ export default function TrackCard({ tracks, index }: TrackCardProps) {
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
         <span
           aria-hidden="true"
-          className={`pointer-events-none absolute bottom-2 right-2 grid size-11 place-items-center rounded-full bg-ember-500 text-ink-950 shadow-xl shadow-black/40 transition-all duration-200 group-hover:translate-y-0 group-hover:opacity-100 ${
+          className={`btn-neon pointer-events-none absolute bottom-2 right-2 grid size-11 place-items-center rounded-full transition-all duration-200 group-hover:translate-y-0 group-hover:opacity-100 ${
             playingThis ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'
           }`}
         >
