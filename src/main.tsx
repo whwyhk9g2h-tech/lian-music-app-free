@@ -8,7 +8,6 @@ import { useLibraryStore } from './store/libraryStore';
 import { useLocalStore } from './store/localStore';
 import { useOfflineStore } from './store/offlineStore';
 import { fxGraph } from './player/audioGraph';
-import '@fontsource-variable/space-grotesk/wght.css';
 import './index.css';
 
 // Nur in der Entwicklung: Stores für Debugging in der Konsole verfügbar machen.

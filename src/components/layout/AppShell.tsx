@@ -43,7 +43,7 @@ export default function AppShell() {
         <main
           id="main"
           tabIndex={-1}
-          className="min-w-0 flex-1 overflow-y-auto md:glass md:rounded-2xl"
+          className="min-w-0 flex-1 overflow-y-auto bg-gradient-to-b from-ink-800 to-ink-900 md:rounded-xl"
         >
           <div className={`mx-auto max-w-7xl px-4 py-6 md:px-8 ${videoShown ? 'pb-[230px] md:pb-[200px]' : ''}`}>
             <Outlet />

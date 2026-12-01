@@ -9,7 +9,7 @@ import { resolveId } from '@/providers/search';
 import { toast } from '@/store/toastStore';
 import { describeError } from '@/components/ui/ErrorState';
 
-const cardBase = 'glow-hover group relative block rounded-xl bg-white/[0.03] p-3 hover:bg-white/[0.07]';
+const cardBase = 'group relative block rounded-lg bg-ink-900/60 p-3 transition-colors duration-200 hover:bg-ink-700/70';
 
 export function AlbumCard({ album }: { album: Album }) {
   const year = album.releaseDate?.slice(0, 4);
@@ -33,7 +33,7 @@ export function AlbumCard({ album }: { album: Album }) {
           type="button"
           onClick={playAlbum}
           aria-label={`Album „${album.name}“ abspielen`}
-          className="btn-neon absolute bottom-2 right-2 z-10 grid size-12 translate-y-2 place-items-center rounded-full opacity-0 transition-all duration-200 hover:scale-105 hover:bg-ember-400 focus-visible:translate-y-0 focus-visible:opacity-100 group-hover:translate-y-0 group-hover:opacity-100"
+          className="absolute bottom-2 right-2 z-10 grid size-12 translate-y-2 place-items-center rounded-full bg-ember-500 text-ink-950 opacity-0 shadow-xl transition-all duration-200 hover:scale-105 hover:bg-ember-400 focus-visible:translate-y-0 focus-visible:opacity-100 group-hover:translate-y-0 group-hover:opacity-100"
         >
           <Icon name="play" />
         </button>

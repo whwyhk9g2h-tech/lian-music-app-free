@@ -1,33 +1,22 @@
 @import 'tailwindcss';
 
-/*
- * Tonfluss "Neon"-Palette: tiefes Blau-Schwarz (ink), Hauptakzent Neon-Cyan (ember),
- * Zweitakzent Violett (dusk). Die Namen bleiben, damit alle Komponenten automatisch mitziehen.
- */
+/* Tonfluss-Palette: tiefes Tinten-Violett, Akzent "Glut" (Koralle) und "Dämmerung" (Violett) */
 @theme {
-  --color-ink-950: #05060f;
-  --color-ink-900: #0a0d1c;
-  --color-ink-800: #10142a;
-  --color-ink-700: #1b2040;
-  --color-ink-600: #2a3158;
-  --color-mist-100: #eef3ff;
-  --color-mist-300: #b9c2e0;
-  --color-mist-500: #7d87ad;
-  --color-ember-400: #67e8f9;
-  --color-ember-500: #22d3ee;
-  --color-ember-600: #06b6d4;
-  --color-dusk-400: #d08bff;
-  --color-dusk-500: #a855f7;
+  --color-ink-950: #0e0b16;
+  --color-ink-900: #15111f;
+  --color-ink-800: #1d1829;
+  --color-ink-700: #2a2338;
+  --color-ink-600: #3a3149;
+  --color-mist-100: #f4f1fa;
+  --color-mist-300: #c9c2d8;
+  --color-mist-500: #8e86a0;
+  --color-ember-400: #ffa06b;
+  --color-ember-500: #ff8a4c;
+  --color-ember-600: #f2702e;
+  --color-dusk-400: #a497ff;
+  --color-dusk-500: #8b7cf6;
 
   --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-display: 'Space Grotesk Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
-
-  --animate-aurora: aurora 28s ease-in-out infinite alternate;
-  @keyframes aurora {
-    0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
-    50% { transform: translate3d(-6%, 4%, 0) rotate(8deg) scale(1.1); }
-    100% { transform: translate3d(5%, -3%, 0) rotate(-6deg) scale(1.05); }
-  }
 
   --animate-eq: eq 0.9s ease-in-out infinite;
   @keyframes eq {
@@ -52,36 +41,6 @@
   body {
     @apply bg-ink-950 text-mist-100 font-sans antialiased;
   }
-  h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.01em; }
-
-  /* Aurora: langsam fliessende Farbflächen hinter der ganzen App */
-  body::before {
-    content: '';
-    position: fixed;
-    inset: -20%;
-    z-index: -2;
-    pointer-events: none;
-    background:
-      radial-gradient(35% 30% at 20% 25%, rgb(34 211 238 / 0.22), transparent 70%),
-      radial-gradient(30% 35% at 80% 20%, rgb(168 85 247 / 0.26), transparent 70%),
-      radial-gradient(40% 30% at 60% 85%, rgb(59 130 246 / 0.18), transparent 70%),
-      radial-gradient(25% 25% at 10% 90%, rgb(236 72 153 / 0.14), transparent 70%);
-    filter: blur(40px);
-    animation: var(--animate-aurora);
-  }
-  /* feines Raster, zur Mitte hin sichtbar */
-  body::after {
-    content: '';
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background-image:
-      linear-gradient(rgb(148 163 255 / 0.05) 1px, transparent 1px),
-      linear-gradient(90deg, rgb(148 163 255 / 0.05) 1px, transparent 1px);
-    background-size: 44px 44px;
-    mask-image: radial-gradient(ellipse at 50% 30%, black 20%, transparent 75%);
-  }
   /* Sichtbarer Fokus nur bei Tastaturbedienung */
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-ember-400 rounded-sm;
@@ -90,37 +49,6 @@
 }
 
 @layer components {
-  /* Glasflächen: halbtransparent mit Unschärfe und feiner Lichtkante */
-  .glass {
-    background: linear-gradient(160deg, rgb(255 255 255 / 0.06), rgb(255 255 255 / 0.02));
-    backdrop-filter: blur(20px) saturate(140%);
-    -webkit-backdrop-filter: blur(20px) saturate(140%);
-    border: 1px solid rgb(255 255 255 / 0.08);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
-  }
-  .glass-strong {
-    background: rgb(8 10 24 / 0.72);
-    backdrop-filter: blur(24px) saturate(160%);
-    -webkit-backdrop-filter: blur(24px) saturate(160%);
-    border-color: rgb(255 255 255 / 0.08);
-  }
-  /* Neon-Verlauf für Text und Knöpfe */
-  .text-neon {
-    background: linear-gradient(90deg, var(--color-ember-400), #a5b4fc 45%, var(--color-dusk-400));
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-  .btn-neon {
-    background: linear-gradient(135deg, var(--color-ember-400), var(--color-ember-500) 40%, var(--color-dusk-500));
-    color: var(--color-ink-950);
-    box-shadow: 0 0 18px rgb(34 211 238 / 0.45), 0 0 42px rgb(168 85 247 / 0.25);
-  }
-  .glow-hover { transition: box-shadow 0.25s, transform 0.25s, background-color 0.25s; }
-  .glow-hover:hover {
-    box-shadow: 0 0 0 1px rgb(103 232 249 / 0.35), 0 10px 34px -10px rgb(34 211 238 / 0.55);
-  }
-
   .skeleton {
     background: linear-gradient(90deg, var(--color-ink-800) 25%, var(--color-ink-700) 50%, var(--color-ink-800) 75%);
     background-size: 200% 100%;
@@ -139,13 +67,11 @@
   .range::-webkit-slider-runnable-track {
     height: 4px;
     border-radius: 9999px;
-    background:
-      linear-gradient(90deg, var(--color-ember-500), var(--color-dusk-500)) 0 0 / var(--fill) 100% no-repeat,
-      var(--color-ink-600);
+    background: linear-gradient(to right, var(--color-mist-100) var(--fill), var(--color-ink-600) var(--fill));
   }
   .range:hover::-webkit-slider-runnable-track,
   .range:focus-visible::-webkit-slider-runnable-track {
-    box-shadow: 0 0 10px rgb(34 211 238 / 0.45);
+    background: linear-gradient(to right, var(--color-ember-500) var(--fill), var(--color-ink-600) var(--fill));
   }
   .range::-webkit-slider-thumb {
     -webkit-appearance: none;
@@ -154,7 +80,6 @@
     margin-top: -4px;
     border-radius: 9999px;
     background: var(--color-mist-100);
-    box-shadow: 0 0 8px var(--color-ember-400);
     opacity: 0;
     transition: opacity 0.15s;
   }
@@ -168,8 +93,9 @@
   .range::-moz-range-progress {
     height: 4px;
     border-radius: 9999px;
-    background: linear-gradient(90deg, var(--color-ember-500), var(--color-dusk-500));
+    background: var(--color-mist-100);
   }
+  .range:hover::-moz-range-progress { background: var(--color-ember-500); }
   .range::-moz-range-thumb {
     width: 12px;
     height: 12px;

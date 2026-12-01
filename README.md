@@ -369,7 +369,8 @@ was eine Quelle anbietet. Radio (`src/providers/radio/`) ist ein vollständiges 
 Entscheidungen, die im Auftrag offen waren:
 
 **Allgemein & Design**
-- **Name & Design:** „Tonfluss“, eigenes Wellen-Logo. Futuristischer Neon-Look: Blau-Schwarz (`ink`), Neon-Cyan (`ember`), Violett (`dusk`), Glasflächen, fliessender Aurora-Hintergrund, Überschriften in Space Grotesk (selbst gehostet über @fontsource, kein Google-Fonts-Aufruf). Keine Anlehnung an fremde Marken.
+- **Name & Design:** „Tonfluss“, eigenes Wellen-Logo. Palette: Tinten-Violett (`ink`), Akzent Koralle (`ember`),
+  Zweitakzent Violett (`dusk`). Keine Anlehnung an fremde Marken.
 - **Sprache der UI:** Deutsch.
 - **Lizenz des Codes:** MIT. Kann vor der Veröffentlichung geändert werden, Inhaber in `LICENSE` anpassen.
 - **Icons:** eigene kleine SVG-Icon-Komponente statt Icon-Bibliothek.

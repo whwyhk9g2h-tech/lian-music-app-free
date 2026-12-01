@@ -26,7 +26,7 @@ function ToolsCard() {
     });
   };
   return (
-    <div className="glass max-h-[55%] min-h-[3.25rem] shrink overflow-y-auto rounded-2xl">
+    <div className="max-h-[55%] shrink-0 overflow-y-auto rounded-xl bg-ink-900">
       <button
         type="button"
         onClick={toggle}
@@ -58,11 +58,11 @@ export default function Sidebar() {
   };
 
   const itemClass = ({ isActive }: { isActive: boolean }) =>
-    `flex items-center gap-3 rounded-md p-2 transition-colors ${isActive ? 'bg-white/10 shadow-[inset_2px_0_0_var(--color-ember-400)]' : 'hover:bg-white/5'}`;
+    `flex items-center gap-3 rounded-md p-2 transition-colors ${isActive ? 'bg-ink-700' : 'hover:bg-ink-800'}`;
 
   return (
     <aside className="hidden w-64 shrink-0 flex-col gap-2 md:flex lg:w-72" aria-label="Hauptnavigation">
-      <div className="glass rounded-2xl p-5">
+      <div className="rounded-xl bg-ink-900 p-5">
         <Logo />
         <nav className="mt-6">
           <ul className="space-y-1">
@@ -73,7 +73,7 @@ export default function Sidebar() {
                   end={item.to === '/'}
                   className={({ isActive }) =>
                     `flex items-center gap-4 rounded-md px-3 py-2.5 font-semibold transition-colors ${
-                      isActive ? 'bg-gradient-to-r from-ember-500/20 to-transparent text-ember-400 shadow-[inset_2px_0_0_var(--color-ember-400)]' : 'text-mist-500 hover:bg-white/5 hover:text-mist-100'
+                      isActive ? 'bg-ink-700 text-mist-100' : 'text-mist-500 hover:text-mist-100'
                     }`
                   }
                 >
@@ -85,7 +85,7 @@ export default function Sidebar() {
           </ul>
         </nav>
       </div>
-      <div className="glass flex min-h-[11rem] flex-1 flex-col overflow-hidden rounded-2xl p-3">
+      <div className="flex min-h-0 flex-1 flex-col rounded-xl bg-ink-900 p-3">
         <div className="flex items-center justify-between px-2 pb-2 pt-1">
           <h2 className="text-sm font-semibold uppercase tracking-wider text-mist-500">Playlists</h2>
           <button
