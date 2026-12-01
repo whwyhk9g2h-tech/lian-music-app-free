@@ -8,12 +8,13 @@ import StationGrid from '@/components/radio/StationGrid';
 import { AlbumCard, ArtistCard, CardGrid, GenreTile, genrePath } from '@/components/music/Cards';
 import { availableProviders } from '@/providers';
 import { searchAll } from '@/providers/search';
-import { useAsync, useDebouncedValue, useDocumentTitle } from '@/lib/hooks';
+import { useAsync, useDocumentTitle } from '@/lib/hooks';
 
 export default function SearchPage() {
   const [params, setParams] = useSearchParams();
   const [input, setInput] = useState(params.get('q') ?? '');
-  const query = useDebouncedValue(input.trim(), 350);
+  // Gesucht wird erst mit Enter: Jede YouTube-Suche kostet 100 von 10.000 Tagespunkten (ca. 100 Suchen/Tag für alle).
+  const [query, setQuery] = useState(params.get('q') ?? '');
   const inputRef = useRef<HTMLInputElement>(null);
   useDocumentTitle(query ? `Suche: ${query}` : 'Suche');
 
@@ -32,7 +33,10 @@ export default function SearchPage() {
   // … und Änderungen von außen (Zurück-Taste, Links) ins Eingabefeld übernehmen.
   const urlQuery = params.get('q') ?? '';
   useEffect(() => {
-    if (urlQuery !== query) setInput(urlQuery);
+    if (urlQuery !== query) {
+      setInput(urlQuery);
+      setQuery(urlQuery);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [urlQuery]);
 
@@ -45,7 +49,7 @@ export default function SearchPage() {
 
   const result = useAsync((signal) => (query ? searchAll(query, signal) : Promise.resolve(null)), [query], true);
   const typing = input.trim() !== query;
-  const busy = result.loading || typing;
+  const busy = result.loading;
   const data = result.data;
   // Radiosender (Live) bekommen einen eigenen Abschnitt
   const songs = data?.tracks.filter((t) => !t.live) ?? [];
@@ -54,7 +58,15 @@ export default function SearchPage() {
 
   return (
     <div className="space-y-8">
-      <form role="search" onSubmit={(e) => e.preventDefault()} className="relative max-w-xl">
+      <form
+        role="search"
+        onSubmit={(e) => {
+          e.preventDefault();
+          setQuery(input.trim());
+          inputRef.current?.blur(); // Tastatur auf dem Handy schließen
+        }}
+        className="relative max-w-xl"
+      >
         <label htmlFor="search-input" className="sr-only">
           Nach Titeln, Künstlern, Alben oder Genres suchen
         </label>
@@ -64,17 +76,26 @@ export default function SearchPage() {
           id="search-input"
           type="search"
           value={input}
-          onChange={(e) => setInput(e.target.value)}
-          placeholder="Was möchtest du hören?"
+          onChange={(e) => {
+            setInput(e.target.value);
+            if (!e.target.value.trim()) setQuery('');
+          }}
+          enterKeyHint="search"
+          placeholder="Was möchtest du hören? (Enter)"
           autoComplete="off"
           className="w-full rounded-full border border-transparent bg-ink-700 py-3 pl-12 pr-12 text-base placeholder:text-mist-500 transition-colors hover:bg-ink-600 focus:border-mist-300 focus:outline-none"
         />
+        {typing && input.trim() !== '' && !busy && (
+          <button type="submit" className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-ember-500 px-3 py-1.5 text-sm font-semibold text-ink-950 hover:bg-ember-400">
+            Suchen
+          </button>
+        )}
         {busy && query !== '' && (
           <span className="absolute right-4 top-1/2 size-5 -translate-y-1/2 animate-spin rounded-full border-2 border-mist-500 border-t-ember-500" role="status" aria-label="Suche läuft" />
         )}
       </form>
 
-      {!query && !typing && (
+      {!query && (
         <>
           {genreSources.map((p) => (
             <section key={p.id} aria-labelledby={`browse-${p.id}`}>
@@ -139,7 +160,7 @@ export default function SearchPage() {
               <h2 id="res-tracks" className="mb-3 text-xl font-bold">
                 Songs
               </h2>
-              <TrackList tracks={songs.slice(0, 10)} label="Gefundene Songs" />
+              <TrackList tracks={songs.slice(0, 25)} label="Gefundene Songs" />
             </section>
           )}
           {stations.length > 0 && (

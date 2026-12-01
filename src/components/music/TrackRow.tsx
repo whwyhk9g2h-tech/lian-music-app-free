@@ -94,7 +94,7 @@ const TrackRow = forwardRef<HTMLLIElement, TrackRowProps>(function TrackRow(
         </span>
       )}
       <span className="flex items-center gap-1 md:gap-2">
-        {offline && t.provider !== 'local' && t.provider !== 'demo' && (
+        {offline && t.provider !== 'local' && (
           <span title="Offline verfügbar" aria-label="Offline verfügbar" className="text-emerald-400">
             <Icon name="offline" size={16} />
           </span>

@@ -16,9 +16,9 @@ export default defineConfig({
       includeAssets: ['logo.svg', 'apple-touch-icon.png'],
       manifest: {
         id: '/',
-        name: 'Tonfluss – freie Musik',
+        name: 'Tonfluss – Musik & Radio',
         short_name: 'Tonfluss',
-        description: 'Creative-Commons-Musik von Jamendo und deine eigenen Audiodateien – kostenlos, ohne Konto.',
+        description: 'Songs über YouTube, zehntausende Radiosender und deine eigenen Audiodateien – kostenlos, ohne Konto.',
         lang: 'de',
         start_url: '/',
         scope: '/',
@@ -39,36 +39,26 @@ export default defineConfig({
         ],
       },
       workbox: {
-        // App-Shell + Demo-Tracks offline verfügbar
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2}', 'demo/*.wav'],
+        // App-Shell offline verfügbar
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         navigateFallback: '/index.html',
+        navigateFallbackDenylist: [/^\/api\//],
         cleanupOutdatedCaches: true,
         runtimeCaching: [
           {
-            // API: zuerst Netz, offline zuletzt gesehene Antworten
-            urlPattern: ({ url }) => url.hostname === 'api.jamendo.com',
+            // Eigener YouTube-Zwischenserver: zuerst Netz, offline zuletzt gesehene Listen (nur Metadaten, nie Video/Ton)
+            urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname === '/api/youtube',
             handler: 'NetworkFirst',
             options: {
-              cacheName: 'jamendo-api',
-              networkTimeoutSeconds: 6,
+              cacheName: 'youtube-api',
+              networkTimeoutSeconds: 8,
               expiration: { maxEntries: 150, maxAgeSeconds: 60 * 60 * 24 * 3 },
               cacheableResponse: { statuses: [200] },
             },
           },
           {
-            // Audius-API (ohne den Stream-Endpunkt!): zuerst Netz, offline zuletzt gesehene Antworten
-            urlPattern: ({ url }) => url.hostname === 'api.audius.co' && !url.pathname.endsWith('/stream'),
-            handler: 'NetworkFirst',
-            options: {
-              cacheName: 'audius-api',
-              networkTimeoutSeconds: 6,
-              expiration: { maxEntries: 150, maxAgeSeconds: 60 * 60 * 24 * 3 },
-              cacheableResponse: { statuses: [200] },
-            },
-          },
-          {
-            // Cover-Bilder externer Quellen (Jamendo, Audius-Content-Server): aus dem Cache, im Hintergrund aktualisieren
+            // Cover-Bilder (YouTube-Vorschaubilder, Senderlogos): aus dem Cache, im Hintergrund aktualisieren
             urlPattern: ({ url, request, sameOrigin }) => request.destination === 'image' && !sameOrigin && url.protocol === 'https:',
             handler: 'StaleWhileRevalidate',
             options: {
@@ -77,12 +67,16 @@ export default defineConfig({
               cacheableResponse: { statuses: [0, 200] },
             },
           },
-          // Audio-Streams werden bewusst NICHT gecacht (groß, Range-Requests, Lizenz/Fair Use)
+          // Audio-Streams und YouTube-Videos werden bewusst NICHT gecacht (groß, Lizenz, YouTube-Richtlinien)
         ],
       },
       devOptions: { enabled: false },
     }),
   ],
+  server: {
+    // /api/* läuft lokal über "wrangler pages dev" (npm run dev:api, Port 8788) – siehe README
+    proxy: { '/api': { target: 'http://localhost:8788', changeOrigin: false } },
+  },
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
@@ -106,6 +100,6 @@ export default defineConfig({
   },
   test: {
     environment: 'node',
-    include: ['src/**/*.test.ts'],
+    include: ['src/**/*.test.ts', 'server/**/*.test.ts'],
   },
 });

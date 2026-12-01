@@ -97,6 +97,9 @@ export default function NowPlaying() {
         <div className="mx-auto my-4 min-h-0 w-full max-w-sm flex-1 overflow-y-auto rounded-xl bg-ink-900/80 p-4">
           <ToolsPanel />
         </div>
+      ) : t.provider === 'youtube' ? (
+        // Platz für das YouTube-Video (VideoDock legt sich hierüber)
+        <div className="min-h-[232px] flex-1" aria-hidden />
       ) : (
         <div className="flex min-h-0 flex-1 items-center justify-center py-6">
           <Cover src={t.coverUrl} alt={t.albumName ? `Cover von ${t.albumName}` : ''} className="aspect-square max-h-full w-full max-w-sm shadow-2xl shadow-black/60" rounded="rounded-xl" />

@@ -5,27 +5,27 @@ import { closeDbForTests, deleteOffline, getOffline, listOfflineIds, putOffline 
 import { fakeTrack } from '@/test/fixtures';
 import type { Track } from '@/types/music';
 
-const audius = (n: number, download = true): Track => ({
+const yt = (n: number, download = true): Track => ({
   ...fakeTrack(n),
-  id: `audius:t${n}`,
-  provider: 'audius',
-  downloadUrl: download ? `https://api.audius.co/v1/tracks/t${n}/download?app_name=Tonfluss` : undefined,
+  id: `youtube:t${n}`,
+  provider: 'youtube',
+  downloadUrl: download ? `https://files.example/t${n}.mp3` : undefined,
 });
 
 describe('Offline-Regeln', () => {
   it('erlaubt nur Titel mit Download-Freigabe, nie Live-Radio', () => {
-    expect(canSaveOffline(audius(1))).toBe(true);
-    expect(canSaveOffline(audius(2, false))).toBe(false);
-    expect(canSaveOffline({ ...audius(3), live: true })).toBe(false);
-    expect(canSaveOffline({ ...audius(4), downloadUrl: 'http://unsicher.example/x.mp3' })).toBe(false);
+    expect(canSaveOffline(yt(1))).toBe(true);
+    expect(canSaveOffline(yt(2, false))).toBe(false);
+    expect(canSaveOffline({ ...yt(3), live: true })).toBe(false);
+    expect(canSaveOffline({ ...yt(4), downloadUrl: 'http://unsicher.example/x.mp3' })).toBe(false);
   });
 
-  it('eigene Dateien und Demo-Tracks gelten immer als offline verfügbar', () => {
+  it('eigene Dateien gelten immer als offline verfügbar', () => {
     const ids = new Set<string>();
     expect(isAvailableOffline({ ...fakeTrack(1), provider: 'local', id: 'local:x' }, ids)).toBe(true);
-    expect(isAvailableOffline(fakeTrack(1), ids)).toBe(true); // demo
-    expect(isAvailableOffline(audius(1), ids)).toBe(false);
-    expect(isAvailableOffline(audius(1), new Set(['audius:t1']))).toBe(true);
+    expect(isAvailableOffline(fakeTrack(1), ids)).toBe(true); // local
+    expect(isAvailableOffline(yt(1), ids)).toBe(false);
+    expect(isAvailableOffline(yt(1), new Set(['youtube:t1']))).toBe(true);
   });
 });
 
@@ -35,21 +35,21 @@ describe('saveTracksOffline', () => {
   it('speichert erlaubte Titel, überspringt verbotene und schon gespeicherte', async () => {
     const put = vi.fn().mockResolvedValue(undefined);
     const fetchFn = okFetch();
-    const r = await saveTracksOffline([audius(1), audius(2, false), audius(3), fakeTrack(9), audius(1)], {
+    const r = await saveTracksOffline([yt(1), yt(2, false), yt(3), fakeTrack(9), yt(1)], {
       fetchFn,
       put,
-      offlineIds: new Set(['audius:t3']),
+      offlineIds: new Set(['youtube:t3']),
     });
-    expect(r).toEqual({ saved: 1, alreadyOffline: 2, notAllowed: 1, failed: 0, quotaExceeded: false });
+    expect(r).toEqual({ saved: 1, alreadyOffline: 2, notAllowed: 1, failed: 0, quotaExceeded: false }); // fakeTrack = lokale Datei
     expect(put).toHaveBeenCalledTimes(1);
-    expect(put.mock.calls[0][0]).toBe('audius:t1');
-    expect(fetchFn).toHaveBeenCalledWith('https://api.audius.co/v1/tracks/t1/download?app_name=Tonfluss');
+    expect(put.mock.calls[0][0]).toBe('youtube:t1');
+    expect(fetchFn).toHaveBeenCalledWith('https://files.example/t1.mp3');
   });
 
   it('zählt Fehler und bricht bei vollem Speicher ab', async () => {
     const fetchFn = vi.fn().mockResolvedValueOnce(new Response('', { status: 404 })).mockImplementation(async () => new Response(new Blob(['x'])));
     const put = vi.fn().mockRejectedValue(new DOMException('voll', 'QuotaExceededError'));
-    const r = await saveTracksOffline([audius(1), audius(2), audius(3)], { fetchFn, put, offlineIds: new Set() });
+    const r = await saveTracksOffline([yt(1), yt(2), yt(3)], { fetchFn, put, offlineIds: new Set() });
     expect(r.failed).toBe(1);
     expect(r.quotaExceeded).toBe(true);
     expect(put).toHaveBeenCalledTimes(1);
@@ -73,11 +73,11 @@ describe('Offline-Ablage in IndexedDB', () => {
   });
 
   it('speichert, listet und löscht Offline-Kopien', async () => {
-    await putOffline('audius:t1', new Blob(['abc']));
-    await putOffline('jamendo:5', new Blob(['defg']));
-    expect((await listOfflineIds()).sort()).toEqual(['audius:t1', 'jamendo:5']);
-    expect((await getOffline('jamendo:5'))?.size).toBe(4);
-    await deleteOffline('audius:t1');
-    expect(await listOfflineIds()).toEqual(['jamendo:5']);
+    await putOffline('youtube:t1', new Blob(['abc']));
+    await putOffline('radio:5', new Blob(['defg']));
+    expect((await listOfflineIds()).sort()).toEqual(['radio:5', 'youtube:t1']);
+    expect((await getOffline('radio:5'))?.size).toBe(4);
+    await deleteOffline('youtube:t1');
+    expect(await listOfflineIds()).toEqual(['radio:5']);
   });
 });

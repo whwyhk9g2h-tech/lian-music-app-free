@@ -2,8 +2,8 @@ import type { Track } from '@/types/music';
 import { getProvider } from '@/providers';
 
 const SOURCE_HOME: Record<string, string> = {
-  Jamendo: 'https://www.jamendo.com',
-  Audius: 'https://audius.co',
+  YouTube: 'https://www.youtube.com',
+  'Radio Browser': 'https://www.radio-browser.info',
 };
 
 interface AttributionProps {
@@ -16,10 +16,10 @@ interface AttributionProps {
 
 /**
  * Namensnennung für eine Trackliste: Künstler:innen, Quelle und – falls vorhanden – Creative-Commons-Lizenzen.
- * Lokale Dateien und Demo-Tracks brauchen keine Zeile.
+ * Lokale Dateien brauchen keine Zeile.
  */
 export default function Attribution({ tracks, sourceUrl, sourceName }: AttributionProps) {
-  const external = tracks.filter((t) => t.provider !== 'local' && t.provider !== 'demo');
+  const external = tracks.filter((t) => t.provider !== 'local');
   if (external.length === 0) return null;
   const name = sourceName ?? getProvider(external[0].provider)?.displayName ?? 'der Quelle';
   const href = sourceUrl ?? SOURCE_HOME[name];
@@ -56,7 +56,7 @@ export default function Attribution({ tracks, sourceUrl, sourceName }: Attributi
           .
         </>
       ) : (
-        '. Alle Rechte liegen bei den Künstler:innen. Gestreamt über die offizielle Schnittstelle.'
+        '. Alle Rechte liegen bei den Künstler:innen bzw. Rechteinhabern. Abgespielt über den offiziellen Player der Quelle.'
       )}
     </footer>
   );

@@ -13,6 +13,7 @@ export default function SoundPanel() {
   const enabled = usePlayerStore((s) => s.eqEnabled);
   const eq = usePlayerStore((s) => s.eq);
   const fxUnavailable = usePlayerStore((s) => s.fxUnavailable);
+  const isYouTube = usePlayerStore((s) => s.items[s.index]?.track.provider === 'youtube');
   const { toggleEq, setEqBand, applyEqPreset } = usePlayerStore.getState();
   const supported = webAudioSupported();
 
@@ -36,7 +37,12 @@ export default function SoundPanel() {
       </div>
 
       {!supported && <p className="text-xs text-mist-500">Dein Browser unterstützt keinen Equalizer (Web Audio).</p>}
-      {supported && enabled && fxUnavailable && (
+      {supported && enabled && fxUnavailable && isYouTube && (
+        <p className="rounded-md bg-ink-700/60 px-2 py-1.5 text-xs text-mist-300">
+          YouTube-Titel laufen im offiziellen YouTube-Player. Dessen Ton darf die App nicht verändern – der Equalizer wirkt nur bei Radio und eigenen Dateien.
+        </p>
+      )}
+      {supported && enabled && fxUnavailable && !isYouTube && (
         <p className="rounded-md bg-amber-500/10 px-2 py-1.5 text-xs text-amber-200">
           Für diesen Titel nicht verfügbar: Die Quelle erlaubt keinen Zugriff aus dem Browser. Er spielt ohne Equalizer.
         </p>

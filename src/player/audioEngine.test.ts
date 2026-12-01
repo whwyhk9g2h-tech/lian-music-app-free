@@ -5,7 +5,45 @@ import { useLibraryStore } from '@/store/libraryStore';
 import { useToastStore } from '@/store/toastStore';
 import { emptyQueue } from './queue';
 import { fakeTracks } from '@/test/fixtures';
-import '@/providers'; // registriert die Demo-Quelle (fakeTracks nutzen provider "demo")
+import { registerProvider } from '@/providers';
+import { useVideoStore } from '@/store/videoStore';
+import type { VideoBackend, VideoHandlers } from './youtubeBackend';
+import type { Track } from '@/types/music';
+
+registerProvider({
+  id: 'youtube',
+  displayName: 'YouTube',
+  playback: 'youtube',
+  isAvailable: () => true,
+  getTrack: async () => null,
+  resolveStreamUrl: async () => Promise.reject(new Error('nie als Audio')),
+});
+
+/** Fake des YouTube-Players: protokolliert Aufrufe, Handler zum Auslösen von Ereignissen. */
+const calls: string[] = [];
+let vh: VideoHandlers;
+const fakeVideo = (h: VideoHandlers): VideoBackend => {
+  vh = h;
+  return {
+    load: (id, autoplay) => calls.push(`load:${id}:${autoplay}`),
+    play: () => calls.push('play'),
+    pause: () => calls.push('pause'),
+    seek: (t) => calls.push(`seek:${t}`),
+    setVolume: (v, m) => calls.push(`vol:${v}:${m}`),
+    stop: () => calls.push('stop'),
+    destroy: () => calls.push('destroy'),
+  };
+};
+const ytTrack = (n: number): Track => ({ id: `youtube:vid${n}xxxxxxx`, provider: 'youtube', title: `Video ${n}`, artistName: 'K', duration: 100 });
+
+// Test-Quelle: fakeTracks nutzen provider "local" mit fester Audio-Adresse (ohne IndexedDB)
+registerProvider({
+  id: 'local',
+  displayName: 'Test',
+  isAvailable: () => true,
+  getTrack: async () => null,
+  resolveStreamUrl: async (t) => t.streamUrl ?? '',
+});
 
 /** Minimales HTMLAudioElement für Tests: speichert Zustand und feuert Ereignisse auf Wunsch. */
 class FakeAudio extends EventTarget {
@@ -68,7 +106,8 @@ beforeEach(() => {
     const a = new FakeAudio();
     created.push(a);
     return a as unknown as HTMLAudioElement;
-  });
+  }, fakeVideo);
+  calls.length = 0;
   audio = created[0];
   expect(created[1].crossOrigin).toBe('anonymous');
 });
@@ -136,7 +175,7 @@ describe('Audio-Engine', () => {
     st().playTracks(fakeTracks(2), 1);
     await flush();
     audio.emit('playing'); // erneutes "playing" (z.B. nach Puffern) zählt nicht doppelt
-    expect(useLibraryStore.getState().history.map((h) => h.id)).toEqual(['demo:t2']);
+    expect(useLibraryStore.getState().history.map((h) => h.id)).toEqual(['local:t2']);
   });
 
   it('leert die Quelle, wenn die Queue leer wird', async () => {
@@ -145,5 +184,62 @@ describe('Audio-Engine', () => {
     st().removeFromQueue(0);
     await flush();
     expect(audio.getAttribute('src')).toBeNull();
+  });
+});
+
+describe('YouTube-Titel', () => {
+  it('laufen über den YouTube-Player statt über Audio, Effekte gesperrt', async () => {
+    st().playTracks([ytTrack(1)], 0);
+    await flush();
+    expect(calls).toContain('load:vid1xxxxxxx:true');
+    expect(audio.getAttribute('src')).toBeNull();
+    expect(useVideoStore.getState().active).toBe(true);
+    expect(st().fxUnavailable).toBe(true);
+  });
+
+  it('Steuerung wird an den Player weitergegeben', async () => {
+    st().playTracks([ytTrack(1)], 0);
+    await flush();
+    st().togglePlay();
+    st().togglePlay();
+    st().seek(30);
+    st().setVolume(0.5);
+    // nach seek folgt "play", weil die Wiedergabe läuft
+    expect(calls.slice(-5)).toEqual(['pause', 'play', 'seek:30', 'play', 'vol:0.5:false']);
+  });
+
+  it('Player-Ereignisse aktualisieren den Store, Ende → nächster Titel', async () => {
+    st().playTracks([ytTrack(1), ytTrack(2)], 0);
+    await flush();
+    vh.onState('playing');
+    vh.onProgress(12, 180);
+    expect(st().currentTime).toBe(12);
+    expect(st().duration).toBe(180);
+    expect(useLibraryStore.getState().history.map((h) => h.id)).toEqual(['youtube:vid1xxxxxxx']);
+    vh.onState('ended');
+    await flush();
+    expect(calls.at(-1)).toBe('load:vid2xxxxxxx:true');
+  });
+
+  it('Pause im Video (oder Schließen) wird übernommen, Fehler → nächster Titel', async () => {
+    st().playTracks([ytTrack(1), ytTrack(2)], 0);
+    await flush();
+    vh.onState('playing');
+    vh.onState('paused');
+    expect(st().isPlaying).toBe(false);
+    vh.onError('Der Rechteinhaber erlaubt dieses Video nicht in anderen Apps');
+    await flush();
+    expect(useToastStore.getState().toasts[0].message).toContain('Rechteinhaber');
+    expect(calls.at(-1)).toBe('load:vid2xxxxxxx:true');
+  });
+
+  it('Wechsel zurück zu Audio stoppt das Video', async () => {
+    st().playTracks([ytTrack(1), ...fakeTracks(1)], 0);
+    await flush();
+    st().next();
+    await flush();
+    expect(calls).toContain('stop');
+    expect(audio.src).toBe('/t1.wav');
+    expect(useVideoStore.getState().active).toBe(false);
   });
 });

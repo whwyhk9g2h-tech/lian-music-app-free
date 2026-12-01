@@ -1,32 +1,34 @@
 # Tonfluss
 
-**Kostenlose Musik-Streaming-Web-App** für aktuelle Musik unabhängiger Künstler:innen von [Audius](https://audius.co)
-(ohne API-Key), freie **Creative-Commons-Musik** von [Jamendo](https://www.jamendo.com) und deine **eigenen
-Audiodateien**. Kein Konto, kein Backend, keine Werbung, als App installierbar (PWA).
+**Kostenlose Musik-Web-App für dich und deine Freunde:** Songs und Musikvideos über den **offiziellen YouTube-Player**,
+**zehntausende Radiosender** und deine **eigenen Audiodateien**. Kein Konto, keine eigene Werbung, als App
+installierbar (PWA).
 
-React · TypeScript · Vite · Tailwind CSS · Zustand · läuft komplett im Gratis-Tier von Cloudflare Pages oder Vercel.
+React · TypeScript · Vite · Tailwind CSS · Zustand · Cloudflare Pages (+ eine kleine Pages Function) im Gratis-Tier.
 
 ## Funktionen
 
-- **Player:** Play/Pause, Vor/Zurück, Fortschrittsbalken zum Springen, Lautstärke, Shuffle, Repeat (aus/alle/einer),
-  Warteschlange, Tastenkürzel, Steuerung über Sperrbildschirm und Kopfhörer (Media Session API).
-- **Entdecken:** „Trends auf Audius“, „Neue Talente auf Audius“, „Beliebt“ und „Neu“ auf Jamendo, Genres beider
-  Quellen, Suche nach Songs, Künstlern, Alben, Playlists und Genres über alle Quellen (mit Debounce und Ladezustand),
-  Detailseiten für Album, Künstler, Genre und Playlist.
-- **Radio:** Zehntausende Live-Radiosender weltweit (über das offene Verzeichnis radio-browser.info, ohne Key).
-  Suche nach Name (weltweit), Stöbern nach Land und Genre, Lieblingssender, Zappen mit Weiter/Zurück, LIVE-Anzeige.
-- **Bibliothek:** Songs liken, Playlists erstellen, umbenennen, löschen und per Drag & Drop sortieren (Maus, Touch,
-  Tastatur), „Zuletzt gehört“.
-- **Offline hören:** Playlists offline speichern, aber nur Titel, deren Künstler:innen den Download erlauben.
-- **Klang & Aufnahme** (Seitenmenü bzw. im Handy-Player): Equalizer mit Bass, Mitten und Höhen samt
-  Voreinstellungen. Radiosender lassen sich für die private Nutzung aufnehmen.
-- **Eigene Dateien:** MP3, M4A, FLAC, OGG, WAV … hinzufügen (Button oder auf die App ziehen). Titel, Künstler, Album
-  und Cover werden aus den Tags gelesen. Gespeichert wird nur lokal im Browser (IndexedDB).
-- **PWA:** installierbar, App und Demo-Tracks laufen offline, Update-Hinweis bei neuen Versionen.
-- **Mobil:** Bottom-Navigation, Vollbild-Player „Läuft gerade“.
-- **Barrierefrei:** Tastaturbedienung überall, sichtbare Fokus-Stile, aria-Labels, Screenreader-Ansagen beim
-  Sortieren, „Zum Inhalt springen“-Link, respektiert „Bewegung reduzieren“.
-- **Robust:** API-Limit, offline und defekte Titel werden abgefangen. Defekte Titel werden automatisch übersprungen.
+- **YouTube-Musik:** Suche (mit Enter), Musik-Trends für dein Land, die USA und Großbritannien, 12 Genres,
+  Künstlerseiten (= YouTube-Kanäle). Abgespielt wird im **offiziellen, sichtbaren YouTube-Player** (Video-Fenster
+  über der Player-Leiste), gesteuert über die Player-Leiste der App.
+- **Player:** Play/Pause, Vor/Zurück, Springen, Lautstärke, Shuffle, Repeat, Warteschlange, Tastenkürzel,
+  Sperrbildschirm-Steuerung (Media Session).
+- **Radio:** Zehntausende Live-Sender (radio-browser.info, ohne Key). Suche, Land, Genre, Lieblingssender, Zappen.
+- **Bibliothek:** Liken, Playlists (Drag & Drop), „Zuletzt gehört“. YouTube-Titel, Sender und eigene Dateien mischbar.
+- **Klang & Aufnahme:** Equalizer (Bass/Mitten/Höhen) und private Radio-Aufnahmen – für Radio und eigene Dateien.
+- **Eigene Dateien:** MP3, M4A, FLAC, OGG, WAV … lokal im Browser (IndexedDB), offline abspielbar.
+- **PWA, Mobil, Barrierefrei, Robust:** installierbar, Vollbild-Player, Tastaturbedienung, Fehler und Tageslimit
+  werden verständlich angezeigt.
+
+### Was mit YouTube bewusst NICHT geht (YouTube-Richtlinien)
+
+| Wunsch | Warum nicht |
+|---|---|
+| Nur Ton, ohne Video | Der Player muss sichtbar sein (mind. 200 × 200 px). Das Video-Fenster lässt sich schließen – dann pausiert die Musik. |
+| Im Hintergrund / bei gesperrtem Bildschirm weiterhören | Hintergrund-Wiedergabe ist für eingebettete Player nicht erlaubt. |
+| Herunterladen / offline hören | Verboten. Offline gehen nur eigene Dateien und Radio-Aufnahmen. |
+| Equalizer, Aufnahme | Der Ton des YouTube-Players darf nicht abgegriffen oder verändert werden. |
+| Werbung ausblenden | YouTube kann im Player Werbung zeigen. Die App blockiert sie nicht. |
 
 ---
 
@@ -36,144 +38,109 @@ Voraussetzung: [Node.js](https://nodejs.org/) **20 LTS oder neuer**.
 
 ```bash
 npm install
-cp .env.example .env.local      # Windows PowerShell: Copy-Item .env.example .env.local
-# .env.local öffnen und die Jamendo Client-ID eintragen (siehe nächster Abschnitt)
 npm run dev                     # http://localhost:5173
 ```
 
-**Ohne Jamendo-Key funktioniert die App voll:** Audius braucht keinen Key und liefert sofort aktuelle Musik. Dazu kommen
-Demo-Tracks und eigene Dateien. Der Jamendo-Key schaltet zusätzlich die Creative-Commons-Musik von Jamendo frei.
+Ohne YouTube-Schlüssel laufen Radio, eigene Dateien, Bibliothek und Equalizer sofort. YouTube-Bereiche zeigen den
+Hinweis „YouTube ist noch nicht eingerichtet“.
 
-### Kostenlosen Jamendo-Key holen (optional)
+### YouTube-API-Schlüssel einrichten (kostenlos)
 
-1. Auf **[devportal.jamendo.com](https://devportal.jamendo.com/)** ein kostenloses Konto anlegen und die E-Mail bestätigen.
-2. Im Developer-Portal unter **„My Apps“** eine neue App anlegen (Name z.B. „Tonfluss“, Website z.B. deine spätere
-   Adresse oder `http://localhost:5173`).
-3. Die angezeigte **Client ID** kopieren. Das Client Secret wird nicht gebraucht.
-4. In `.env.local` eintragen:
-   ```
-   VITE_JAMENDO_CLIENT_ID=deine-client-id
-   ```
-5. Den Dev-Server **neu starten**, denn Vite liest `.env`-Dateien nur beim Start.
+Der Schlüssel liegt **nur auf dem Server** (Cloudflare Pages Function `functions/api/youtube.ts`), nie im
+JavaScript der App und nie im Repository.
 
-> Die Client-ID landet im ausgelieferten JavaScript. Ohne Backend geht das nicht anders, und Jamendo sieht die
-> Client-ID für öffentliche Clients vor. Trotzdem gilt: **nie ins Repository einchecken.** `.env.local` ist in
-> `.gitignore`.
+1. **[console.cloud.google.com](https://console.cloud.google.com/)** öffnen (Google-Konto nötig) → oben
+   **Projekt auswählen → Neues Projekt** (z.B. „Tonfluss“).
+2. **APIs & Dienste → Bibliothek** → „**YouTube Data API v3**“ suchen → **Aktivieren**.
+3. **APIs & Dienste → Anmeldedaten → Anmeldedaten erstellen → API-Schlüssel**. Den Schlüssel kopieren.
+4. Schlüssel **einschränken** (Stift-Symbol): unter „API-Einschränkungen“ nur **YouTube Data API v3** erlauben.
+   (Keine Website-Einschränkung: Die Anfragen kommen vom Cloudflare-Server, nicht aus dem Browser.)
+5. **Cloudflare-Dashboard → Workers & Pages → dein Projekt → Settings → Variables and Secrets → Add**:
+   Name `YOUTUBE_API_KEY`, Typ **Secret**, Wert = dein Schlüssel. Für *Production* speichern.
+6. **Neu deployen** (Deployments → „Retry deployment“ oder einfach den nächsten Push). Fertig.
+
+Keine Kreditkarte nötig: Ohne Abrechnungskonto stoppt Google beim Limit einfach, es entstehen keine Kosten.
+
+### Tageslimit (Kontingent)
+
+Google gibt pro Projekt **10.000 Punkte pro Tag** (Reset um Mitternacht pazifischer Zeit, ca. 9 Uhr in der Schweiz).
+
+| Aktion | Kosten | Pro Tag möglich |
+|---|---|---|
+| Suche (auch Genre-Seiten) | 100 Punkte | ca. 100 – **für alle Nutzer:innen zusammen** |
+| Trends, Künstlerseite | 1–3 Punkte | tausende |
+| Abspielen | 0 Punkte | unbegrenzt |
+
+Damit das reicht:
+- **Gemeinsamer Cache auf dem Server** (Cloudflare-Edge): Gleiche Anfragen kosten nur einmal (Suche 24 h, Trends 2 h,
+  Kanäle 12 h). Sucht jemand nach „Drake“, ist das für alle anderen gratis.
+- Zusätzlicher Cache im Browser und im Service Worker.
+- Gesucht wird erst mit **Enter**, nicht bei jedem Tastendruck.
+- Ist das Limit erreicht, erscheint „Die YouTube-Suche ist für heute aufgebraucht“. Gecachte Inhalte, Abspielen,
+  Radio und eigene Dateien funktionieren weiter. Mehr Kontingent kann man bei Google kostenlos beantragen
+  (Audit-Formular), das dauert aber einige Wochen.
+
+### Lokal mit YouTube entwickeln (optional)
+
+```bash
+# Datei .dev.vars anlegen (steht in .gitignore) mit der Zeile:  YOUTUBE_API_KEY=dein-schlüssel
+npm run dev:full                # baut die App und startet Cloudflare lokal: http://localhost:8788
+```
+
+Oder parallel: `npm run dev:api` (Function auf Port 8788) und `npm run dev` – Vite leitet `/api` dorthin weiter.
 
 ### Befehle
 
 | Befehl | Zweck |
 |---|---|
 | `npm run dev` | Entwicklungsserver mit Hot Reload (http://localhost:5173) |
-| `npm test` | 153 Unit-Tests (Vitest) |
+| `npm run dev:full` | Build + Cloudflare lokal inkl. YouTube-Function (http://localhost:8788) |
+| `npm test` | Unit-Tests (Vitest), inkl. Function und YouTube-Player-Anbindung |
 | `npm run typecheck` | TypeScript prüfen |
 | `npm run build` | Produktions-Build nach `dist/` inkl. Service Worker |
-| `npm run preview` | Produktions-Build lokal testen (http://localhost:4173), z.B. PWA/Offline |
-| `npm run generate:demo` | Demo-Tracks neu synthetisieren (`public/demo/*.wav`) |
 | `npm run generate:icons` | App-Icons neu erzeugen (`public/*.png`) |
 
 ---
 
-## Deployment (Free Tier)
+## Deployment (Cloudflare Pages)
 
-Die App ist eine reine statische Seite (`dist/`). Für beide Anbieter liegen die nötigen Dateien schon im Projekt:
+Die App ist eine statische Seite (`dist/`) plus **eine Pages Function** (`functions/api/youtube.ts`), die Cloudflare
+automatisch mit deployt. Das Repository ist mit Cloudflare verbunden: Jeder Push auf `main` deployt automatisch.
+
+1. Repository verbinden: **Workers & Pages → Create → Pages → Connect to Git**.
+2. Build command `npm run build`, Output `dist`.
+3. Secret `YOUTUBE_API_KEY` setzen (siehe oben) und neu deployen.
 
 | Datei | Zweck |
 |---|---|
-| `public/_redirects` | Cloudflare Pages: SPA-Fallback (`/* → /index.html`) |
-| `public/_headers` | Cloudflare Pages: Cache-Header (Service Worker nie lange cachen) und Sicherheits-Header |
-| `vercel.json` | Vercel: Build-Einstellungen, SPA-Rewrite, dieselben Header |
-| `.nvmrc` | Node-Version 22 für den Build |
+| `functions/api/youtube.ts` | Zwischenserver für die YouTube Data API (Schlüssel, Cache, Limit-Schutz) |
+| `public/_redirects`, `public/_headers` | SPA-Fallback, Cache- und Sicherheits-Header |
+| `.nvmrc` | Node-Version für den Build |
 
-**Wichtig für beide:** `VITE_JAMENDO_CLIENT_ID` muss als **Umgebungsvariable beim Build** gesetzt sein, denn sie
-wird beim Bauen ins JavaScript eingesetzt. Nach jeder Änderung der Variable **neu deployen**.
+> **Vercel:** Die statische App läuft dort weiter, die YouTube-Function aber nicht (sie nutzt Cloudflare-APIs).
 
-### Cloudflare Pages
-
-**Variante A: über Git (empfohlen, deployt automatisch bei jedem Push)**
-
-1. Projekt in ein Git-Repository (GitHub oder GitLab) pushen. `.env.local` wird durch `.gitignore` nicht mit hochgeladen.
-2. Im [Cloudflare-Dashboard](https://dash.cloudflare.com/) → **Workers & Pages** → **Create** → **Pages** →
-   **Connect to Git** → Repository wählen.
-3. Build-Einstellungen:
-   - Framework preset: **Vite** (oder „None“)
-   - Build command: `npm run build`
-   - Build output directory: `dist`
-4. **Environment variables** → `VITE_JAMENDO_CLIENT_ID` = deine Client-ID (für *Production* und, falls gewünscht,
-   *Preview*).
-5. **Save and Deploy**. Die App läuft dann unter `https://<projekt>.pages.dev`.
-
-**Variante B: direkt hochladen (ohne Git)**
-
-```bash
-# Key nur für diesen Build setzen (PowerShell: $env:VITE_JAMENDO_CLIENT_ID="..."; npm run build)
-VITE_JAMENDO_CLIENT_ID=deine-client-id npm run build
-npx wrangler pages deploy dist --project-name tonfluss
-```
-
-Beim ersten Mal öffnet `wrangler` den Browser zur Anmeldung bei Cloudflare.
-
-### Vercel
-
-**Variante A: über Git**
-
-1. Projekt in ein Git-Repository pushen.
-2. Auf [vercel.com/new](https://vercel.com/new) das Repository importieren. Framework „Vite“ wird erkannt,
-   Build- und Output-Einstellungen kommen aus `vercel.json`.
-3. Unter **Environment Variables** `VITE_JAMENDO_CLIENT_ID` eintragen.
-4. **Deploy**. Die App läuft dann unter `https://<projekt>.vercel.app`.
-
-**Variante B: per CLI**
-
-```bash
-npx vercel                 # einmalig verknüpfen und Preview-Deployment
-npx vercel env add VITE_JAMENDO_CLIENT_ID
-npx vercel --prod          # Produktions-Deployment
-```
-
-### Nach dem Deployment prüfen
-
-- [ ] Startseite lädt, „Beliebt diese Woche“ zeigt Jamendo-Titel (sonst: Variable gesetzt und neu deployt?)
-- [ ] Direkter Aufruf einer Unterseite, z.B. `/library`, funktioniert (SPA-Fallback)
-- [ ] Browser-DevTools → *Application*: Manifest ohne Fehler, Service Worker aktiv
-- [ ] „App installieren“ erscheint (Chromium) bzw. „Zum Home-Bildschirm“ (iOS Safari)
-- [ ] In der Jamendo-App im Developer-Portal die echte Website-Adresse eintragen
-
-> Service Worker funktionieren nur über **HTTPS** (oder `localhost`). Beide Anbieter liefern HTTPS automatisch.
+**Nach dem Deployment prüfen**
+- [ ] `https://<projekt>.pages.dev/api/youtube?op=trending&region=CH` liefert JSON mit `items`
+- [ ] Startseite zeigt die Musik-Trends, ein Titel spielt im Video-Fenster
+- [ ] Unterseite direkt aufrufen (z.B. `/library`) funktioniert
 
 ---
 
 ## Lizenzen & Namensnennung
 
-### Musik von Jamendo
+### YouTube
 
-- Alle Jamendo-Titel stehen unter **[Creative-Commons-Lizenzen](https://creativecommons.org/licenses/?lang=de)**.
-  Die Rechte bleiben bei den Künstler:innen.
-- CC-Lizenzen verlangen eine **Namensnennung (BY)**. Tonfluss zeigt deshalb:
-  - in der **Player-Leiste** und im **Vollbild-Player** die Lizenz des laufenden Titels als Link (z.B. „CC BY-SA 3.0“),
-  - auf **Album-, Künstler- und Genreseiten** einen Hinweis „Musik von … über Jamendo, lizenziert unter …“
-    mit Links zu Quelle und Lizenztext,
-  - auf der Seite **„Über & Lizenzen“** (`/about`) eine Erklärung der Quellen.
-- Viele Titel haben den Zusatz **NC (non-commercial)**. Wer Tonfluss **kommerziell** betreibt (Werbung,
-  Bezahlschranke, Einsatz in Geschäften o. ä.), braucht dafür eine Lizenz von Jamendo
-  ([Jamendo Licensing](https://licensing.jamendo.com/)). Bitte die aktuellen
-  **Nutzungsbedingungen der Jamendo-API** im Developer-Portal selbst prüfen. Diese App ist für die private,
-  nicht-kommerzielle Nutzung gedacht.
-- Tonfluss streamt die Titel direkt von Jamendo und speichert keine Audiodateien von Jamendo dauerhaft.
-
-### Musik von Audius
-
-- [Audius](https://audius.co) ist eine Musikplattform, auf der Künstler:innen ihre Musik selbst veröffentlichen.
-  Tonfluss nutzt die **offizielle, öffentliche Audius-API** (`api.audius.co`, ohne Key, App-Name „Tonfluss“).
-- Audius-Titel stehen meist **nicht unter Creative Commons**. Die Rechte bleiben bei den Künstler:innen, die das
-  Streamen über Audius und dessen API erlauben. Steht bei einem Titel doch eine CC-Lizenz, zeigt Tonfluss sie an.
-- **Namensnennung:** Player-Leiste und Vollbild-Player zeigen ein „Audius“-Badge mit Link zur Originalseite des
-  Titels. Detailseiten nennen Künstler:innen und Quelle.
-- Bezahl-, gesperrte und gelöschte Titel werden herausgefiltert. Tonfluss streamt nur und lädt nichts herunter.
-  Die Stream-Adresse wird bei jedem Abspielen frisch über `/v1/tracks/{id}/stream` geholt, weil die signierten
-  Adressen in den API-Antworten ablaufen.
-- Bitte die aktuellen [API-Bedingungen von Audius](https://docs.audius.org/) selbst prüfen, vor allem vor einer
-  öffentlichen oder kommerziellen Nutzung.
+- Tonfluss nutzt ausschließlich offizielle Schnittstellen: **YouTube Data API v3** (Suche, Trends, Kanäle – nur
+  Metadaten) und den **YouTube IFrame Player** (Wiedergabe). Es gelten die
+  [YouTube-Nutzungsbedingungen](https://www.youtube.com/t/terms), die
+  [YouTube API Services Terms](https://developers.google.com/youtube/terms/api-services-terms-of-service) und die
+  [Datenschutzerklärung von Google](https://policies.google.com/privacy).
+- Die Rechte an den Videos liegen bei den Rechteinhabern. Gezeigt wird nur, was zum **Einbetten** freigegeben ist
+  (`videoEmbeddable`); trotzdem gesperrte Videos werden mit Hinweis übersprungen.
+- **Eingehalten:** Player sichtbar (mind. 200 × 200 px, nicht verdeckt), kein reiner Audio-Modus, keine
+  Hintergrund-Wiedergabe, kein Download, kein Abgreifen des Tons, keine Werbe-Blockierung, Link „YouTube ↗“ zum
+  Original, API-Daten werden höchstens 24 h zwischengespeichert.
+- Die App ist **kostenlos und ohne eigene Werbung**. YouTube selbst kann im Player Werbung zeigen.
 
 ### Radiosender
 
@@ -183,10 +150,6 @@ npx vercel --prod          # Produktions-Deployment
   aufgezeichnet, gespeichert oder weiterverbreitet. Die Rechte an den Programmen liegen bei den Sendern.
 - **Aufnahmen** sind nur für private Zwecke gedacht. Die App weist darauf hin. Weitergeben oder Veröffentlichen
   ist nicht erlaubt.
-- **YouTube** ist nicht eingebaut: Die Nutzungs- und API-Bedingungen von YouTube verbieten es, Audio aus Videos
-  herauszulösen, im Hintergrund abzuspielen oder herunterzuladen, auch mit Erlaubnis einzelner Rechteinhaber.
-  Erlaubt wäre nur der offizielle, sichtbare YouTube-Player (IFrame-API), der sich nicht mit Equalizer, Aufnahme oder
-  Offline kombinieren lässt.
 - **TuneIn** ist nicht eingebaut: TuneIn hat keine offene, kostenlose Schnittstelle, und das Abgreifen der Sender
   verstieße gegen die Nutzungsbedingungen.
 
@@ -195,11 +158,10 @@ npx vercel --prod          # Produktions-Deployment
 | Inhalt | Lizenz |
 |---|---|
 | Quellcode | MIT (`LICENSE`) |
-| Demo-Tracks „Morgenlicht“, „Neonpuls“, „Kupferwald“ (`public/demo/`) | CC0 1.0, vollständig synthetisch erzeugt (`scripts/generate-demo-audio.mjs`), keine Samples oder fremden Werke |
-| Logo, App-Icons, Demo-Cover | CC0 1.0, eigene Gestaltung |
+| Logo, App-Icons | CC0 1.0, eigene Gestaltung |
 | Eigene Dateien der Nutzer:innen | bleiben im Browser, nur Musik verwenden, die man besitzt oder nutzen darf |
 
-Keine Inhalte von Spotify, YouTube oder anderen Diensten, kein Scraping.
+Keine Inhalte von Spotify, kein Scraping, keine inoffiziellen YouTube-Werkzeuge (youtube-dl o. ä.).
 
 ---
 
@@ -208,7 +170,7 @@ Keine Inhalte von Spotify, YouTube oder anderen Diensten, kein Scraping.
 ### Player
 
 - **Architektur:** `src/player/queue.ts` (reine Funktionen) → `src/store/playerStore.ts` (Zustand) →
-  `src/player/audioEngine.ts` (einziges `HTMLAudioElement`, abonniert den Store). Queue und Store kennen kein DOM
+  `src/player/audioEngine.ts` (Audio-Elemente bzw. YouTube-Player, abonniert den Store). Queue und Store kennen kein DOM
   und sind vollständig getestet.
 - **Defekte Titel:** Lade- oder Dekodierfehler zeigen eine Meldung und springen automatisch zum nächsten Titel.
   Sind alle Titel der Queue defekt, stoppt die Wiedergabe (keine Endlosschleife).
@@ -228,27 +190,21 @@ Keine Inhalte von Spotify, YouTube oder anderen Diensten, kein Scraping.
 
 Die Kürzel sind inaktiv, solange ein Eingabefeld fokussiert ist. Auf Buttons behält die Leertaste ihr normales Verhalten.
 
-### Jamendo
+### YouTube
 
-- **Code:** `src/providers/jamendo/`: `client.ts` (HTTP, Cache, Fehler), `mappers.ts` (API → Datenmodell),
-  `index.ts` (Provider, Genres).
-- **Endpunkte (API v3.0):** `/tracks` (Suche, Beliebt `popularity_week`, Neu `releasedate_desc`, Genre über
-  `tags`, Album, Künstler), `/artists`, `/albums`.
-- **Kontingent schonen:** 10 Minuten In-Memory-Cache, 350 ms Debounce bei der Suche, veraltete Anfragen werden
-  abgebrochen. Im Produktions-Build cacht der Service Worker zusätzlich (siehe PWA).
-- **Fehler:** HTTP 429 oder Limit-Meldung → „Zu viele Anfragen“, Netzwerkfehler oder offline → Hinweis plus Banner,
-  ungültiger oder fehlender Key → Einrichtungshinweis. Wo es sinnvoll ist, gibt es „Erneut versuchen“.
-
-### Audius
-
-- **Code:** `src/providers/audius/`: `client.ts` (HTTP, Cache, Fehler), `mappers.ts` (API → Datenmodell, Filter für
-  nicht streambare Titel), `index.ts` (Provider, 12 Genres, Regale).
-- **Endpunkte (API v1):** `/tracks/trending` (Trends, Genre über `genre=`), `/tracks/trending/underground`
-  („Neue Talente“, denn Audius hat keine globale „Neu“-Liste), `/tracks/search`, `/users/search`,
-  `/playlists/search`, `/users/{id}`, `/users/{id}/tracks`, `/users/{id}/albums`, `/playlists/{id}`,
-  `/playlists/{id}/tracks`, `/tracks/{id}/stream`.
-- **Cover-Ausfallsicherheit:** Audius verteilt Bilder über viele unabhängige Server. Lädt ein Cover nicht oder dauert
-  es länger als 6 s, probiert die App automatisch die von der API genannten Ersatz-Server (`src/lib/coverMirrors.ts`).
+- **Server:** `server/youtube.ts` (Logik, getestet) und `functions/api/youtube.ts` (Cloudflare-Einstieg).
+  Endpunkt `/api/youtube?op=…`: `search` (search.list, Kategorie Musik, nur einbettbare Videos, danach
+  videos.list für Dauer und Status), `trending` (videos.list chart=mostPopular, Kategorie Musik, je Land),
+  `channel` (Kanal → Uploads-Playlist → Videos), `playlist`, `videos`. Eingaben werden streng geprüft
+  (Video-, Kanal- und Länder-IDs), Suchbegriffe kleingeschrieben und gekürzt (bessere Cache-Treffer).
+- **Fehler:** Limit erreicht → HTTP 429 „quota“, kein oder ungültiger Schlüssel → 503 „not-configured“. Bereits
+  gecachte Antworten werden auch ohne Schlüssel weiter ausgeliefert. Anfragen fremder Websites werden abgelehnt.
+- **App:** `src/providers/youtube/`: `api.ts` (Aufrufe + Browser-Cache), `mappers.ts` (Titel aufräumen: „Official
+  Video“, „Lyrics“, „- Topic“, „Künstler - Titel“ trennen), `index.ts` (Provider, Genres, Trend-Regale).
+- **Wiedergabe:** `src/player/youtubeBackend.ts` steuert den IFrame-Player (youtube-nocookie.com, ohne YouTube-
+  Bedienelemente, gesteuert über die App). `src/components/player/VideoDock.tsx` ist das Video-Fenster: Desktop
+  unten rechts (356 × 200), Handy volle Breite über der Player-Leiste, im Vollbild-Player anstelle des Covers. Die
+  Audio-Engine leitet YouTube-Titel automatisch dorthin um (`playback: 'youtube'` im Provider).
 
 ### Radio
 
@@ -273,16 +229,14 @@ Die Kürzel sind inaktiv, solange ein Eingabefeld fokussiert ist. Auf Buttons be
   wird**. Sonst läuft alles wie vorher, auch die Hintergrund-Wiedergabe auf dem iPhone. Beim Umschalten bleibt die
   Position erhalten.
 - **Ohne CORS kein Web Audio:** Fremde Server müssen den Zugriff erlauben, sonst wäre der Ton über Web Audio stumm.
-  Die meisten Radiosender und Audius erlauben ihn. Scheitert das Effekt-Element, wechselt die Engine automatisch
+  Die meisten Radiosender erlauben ihn. YouTube-Titel laufen gar nicht über Web Audio. Scheitert das Effekt-Element, wechselt die Engine automatisch
   auf normale Wiedergabe. Der Titel spielt weiter, nur ohne Equalizer, und das Panel zeigt einen Hinweis.
 - **Aufnahme** (`src/player/recorder.ts`): nur **Radiosender**, als private Kopie einer öffentlichen Sendung.
   MediaRecorder (WebM/Opus, in Safari M4A) nimmt den Abgriff auf. Gespeichert wird unter „Lokale Dateien“, dort
   offline abspielbar und über „…“ → „Als Datei speichern“ auf das Gerät exportierbar. Wechselt der Sender, wird
-  automatisch gespeichert. Songs von Audius oder Jamendo werden bewusst nicht aufgenommen.
-- **Offline-Playlists** (`src/player/offline.ts`, `src/store/offlineStore.ts`): „Offline speichern“ auf der
-  Playlist-Seite lädt nur Titel mit **Download-Freigabe** herunter (Audius `is_downloadable`, Jamendo
-  `audiodownload_allowed`) und legt sie in IndexedDB ab (`offlineAudio`). Beim Abspielen hat die Offline-Kopie
-  Vorrang, ganz ohne Netz. Eigene Dateien, Aufnahmen und Demo-Tracks sind ohnehin offline verfügbar.
+  automatisch gespeichert. YouTube-Titel werden nie aufgenommen.
+- **Offline:** Eigene Dateien und Aufnahmen liegen in IndexedDB und laufen ohne Netz. YouTube-Titel brauchen
+  immer Internet (Download verboten); die Offline-Leiste einer Playlist sagt das.
 
 ### Bibliothek
 
@@ -308,9 +262,9 @@ Die Kürzel sind inaktiv, solange ein Eingabefeld fokussiert ist. Auf Buttons be
 
 - [`vite-plugin-pwa`](https://vite-pwa-org.netlify.app/) (Workbox `generateSW`). Konfiguration in
   `vite.config.ts`. Der Service Worker existiert nur im Produktions-Build.
-- **Vorab gecacht:** App-Shell und die Demo-Tracks (ca. 4,6 MB). Unterseiten funktionieren offline über einen SPA-Fallback.
-- **Laufzeit-Cache:** Jamendo-API *Network First* (6 s Timeout, 3 Tage), Cover *Stale While Revalidate*
-  (30 Tage). **Audio-Streams werden nicht gecacht.**
+- **Vorab gecacht:** die App-Shell. Unterseiten funktionieren offline über einen SPA-Fallback (außer `/api/*`).
+- **Laufzeit-Cache:** `/api/youtube` *Network First* (8 s Timeout, 3 Tage – nur Listen/Metadaten), Bilder
+  *Stale While Revalidate* (30 Tage). **Audio-Streams und Videos werden nicht gecacht.**
 - **Updates:** Hinweis mit „Aktualisieren“, kein ungefragtes Neuladen während der Wiedergabe.
 
 ---
@@ -321,10 +275,11 @@ Die Kürzel sind inaktiv, solange ein Eingabefeld fokussiert ist. Auf Buttons be
 
 ```
 ├─ public/
-│  ├─ demo/                     Demo-Tracks (WAV) + Cover (SVG), CC0
 │  ├─ logo.svg, *.png           Logo und App-Icons
 │  ├─ _redirects, _headers      Cloudflare-Pages-Konfiguration
-├─ scripts/                     Demo-Audio- und Icon-Generator (Node, ohne Abhängigkeiten)
+├─ functions/                   Cloudflare Pages Function: /api/youtube (dünner Einstieg)
+├─ server/                      Logik des YouTube-Zwischenservers + Tests (außerhalb von functions/, damit keine Routen entstehen)
+├─ scripts/                     Icon-Generator (Node, ohne Abhängigkeiten)
 ├─ src/
 │  ├─ main.tsx, App.tsx         Einstieg + Routen
 │  ├─ index.css                 Tailwind v4 + Tonfluss-Theme (@theme-Tokens)
@@ -333,8 +288,8 @@ Die Kürzel sind inaktiv, solange ein Eingabefeld fokussiert ist. Auf Buttons be
 │  │  ├─ types.ts               MusicProvider-Interface + ProviderError
 │  │  ├─ registry.ts, index.ts  Registrierung, globale IDs
 │  │  ├─ search.ts              Suche über alle Quellen
-│  │  ├─ demo/  jamendo/  local/
-│  ├─ player/                   Queue (rein), Audio-Engine, Media Session, Tastenkürzel
+│  │  ├─ youtube/  radio/  local/
+│  ├─ player/                   Queue (rein), Audio-Engine, YouTube-Backend, Media Session, Tastenkürzel
 │  ├─ store/                    Zustand-Stores: player, library, local, toast
 │  ├─ lib/                      Hooks, Storage, Format, Installieren
 │  ├─ components/               layout/, music/, player/, local/, pwa/, ui/
@@ -348,7 +303,7 @@ Die Kürzel sind inaktiv, solange ein Eingabefeld fokussiert ist. Auf Buttons be
 
 Jede Quelle implementiert `MusicProvider` aus `src/providers/types.ts`. Pflicht sind nur `isAvailable`, `getTrack`
 und `resolveStreamUrl`. Suche, Genres, Regale (`getShelves`), Künstler und Alben sind optional. Die UI nutzt nur,
-was eine Quelle anbietet. Audius (`src/providers/audius/`) ist ein vollständiges Beispiel.
+was eine Quelle anbietet. Radio (`src/providers/radio/`) ist ein vollständiges Beispiel. Spielt eine Quelle nicht über eine Audio-Adresse, setzt sie `playback` (wie YouTube).
 
 1. `ProviderId` in `src/types/music.ts` erweitern, z.B. um `'archive'`.
 2. `src/providers/archive/index.ts` anlegen und das Interface implementieren. IDs als `archive:<id>` vergeben, Fehler
@@ -357,24 +312,25 @@ was eine Quelle anbietet. Audius (`src/providers/audius/`) ist ein vollständige
    auf der Startseite.
 4. Suche, Startseiten-Regale, Genres (`/genre/archive:<tag>`) und Detailseiten (`/album/archive:…`) funktionieren
    dann automatisch.
-5. Unit-Tests nach dem Muster von `src/providers/audius/audius.test.ts` (Fake-`fetch`).
+5. Unit-Tests nach dem Muster von `src/providers/youtube/youtube.test.ts` (Fake-`fetch`).
 
 ---
 
 ## Tests
 
-`npm test`: 153 Unit-Tests mit Vitest in der Node-Umgebung, ohne Browser. Dazu kommen
-`providers/audius/audius.test.ts` (Mapper, Filter, Lizenzen, Cover-Ersatzserver, Fehler, Stream-URL) und
-`providers/radio/radio.test.ts` (Sender-Filter, Dubletten, Server-Ausweichen, Klick-Zählung, Land aus der Sprache).
+`npm test`: Unit-Tests mit Vitest in der Node-Umgebung, ohne Browser.
 
 | Datei | Inhalt |
 |---|---|
 | `player/queue.test.ts` | Queue: Laden, Weiter/Zurück, Repeat, Shuffle, Einreihen, Entfernen, Verschieben |
 | `store/playerStore.test.ts` | Player-Logik: Abspielen, Titelende, Repeat „einer“, defekte Titel, Lautstärke |
-| `player/audioEngine.test.ts` | Audio-Engine mit Fake-Audio-Element: Laden, Seek, Titelende, Fehler → Überspringen, externe Pause, Verlauf |
+| `player/audioEngine.test.ts` | Audio-Engine mit Fake-Audio-Element und Fake-YouTube-Player: Laden, Seek, Titelende, Fehler → Überspringen, externe Pause, Verlauf, Umschalten Audio ↔ YouTube |
 | `player/shortcuts.test.ts` | Tastenkürzel, inaktiv in Eingabefeldern und auf Drag-Griffen |
-| `store/libraryStore.test.ts` | Likes, Playlists, Sortierung, Verlauf, Aufräumen |
-| `providers/jamendo/jamendo.test.ts` | Mapper, Lizenz-Erkennung, Fehlerarten, Cache |
+| `store/libraryStore.test.ts` | Likes, Playlists, Sortierung, Verlauf, Aufräumen, Migration (entfernte Quellen) |
+| `server/youtube.test.ts` | Zwischenserver: Eingaben prüfen, Dauer-Format, Filter, Limit-/Schlüssel-Fehler, gemeinsamer Cache |
+| `providers/youtube/youtube.test.ts` | Titel aufräumen, Mapping, API-Client-Fehler, Provider (Genres, Trends, Kanäle) |
+| `providers/radio/radio.test.ts` | Sender-Filter, Dubletten, Server-Ausweichen, Klick-Zählung, Land |
+| `player/offline.test.ts`, `player/recorder.test.ts` | Offline-Regeln, Aufnahme nur bei Radio |
 | `providers/local/local.test.ts` | Dateinamen-Parser, ID3-Tags inkl. Cover, IndexedDB-Ablage, Import |
 | `providers/search.test.ts`, `lib/format.test.ts` | Suche über alle Quellen, Formatierung |
 
@@ -384,11 +340,10 @@ was eine Quelle anbietet. Audius (`src/providers/audius/`) ist ein vollständige
 
 | Problem | Lösung |
 |---|---|
-| Keine Jamendo-Titel, nur der Hinweis „Jamendo verbinden“ | `VITE_JAMENDO_CLIENT_ID` in `.env.local` setzen und den Dev-Server **neu starten**. Beim Hosting: Variable setzen und **neu deployen**. |
-| „Der Jamendo-API-Key ist ungültig“ | Client ID (nicht das Secret) im Developer-Portal prüfen. |
-| „Jamendo hat diese App (Client-ID) gesperrt“ | Die Client-ID ist bei Jamendo gesperrt, z.B. weil sie aus einem öffentlichen Beispiel stammt. Eine eigene App im Developer-Portal anlegen. Audius funktioniert unabhängig davon. |
-| Einzelne Audius-Cover fehlen | Ein Audius-Content-Server ist gerade nicht erreichbar. Die App probiert automatisch Ersatz-Server, sonst erscheint ein Platzhalter. |
-| „Zu viele Anfragen“ | Das Jamendo-Kontingent ist erschöpft. Kurz warten. Antworten werden zwischengespeichert. |
+| „YouTube ist noch nicht eingerichtet“ | Secret `YOUTUBE_API_KEY` in Cloudflare setzen und **neu deployen**. Lokal: `.dev.vars` + `npm run dev:full`. Mit `npm run dev` allein gibt es keine YouTube-Daten. |
+| „Die YouTube-Suche ist für heute aufgebraucht“ | Tageslimit erreicht. Ab ca. 9 Uhr geht es wieder. Trends und schon gesuchte Begriffe funktionieren weiter. |
+| Ein Video wird übersprungen („erlaubt dieses Video nicht in anderen Apps“) | Der Rechteinhaber hat das Einbetten verboten. Lässt sich nicht umgehen. |
+| Musik stoppt beim Sperren des Handys | So verlangt es YouTube (keine Hintergrund-Wiedergabe). Radio und eigene Dateien laufen im Hintergrund weiter. |
 | Nach einem Update ist die alte Version zu sehen | Hinweis „Aktualisieren“ anklicken. Notfalls DevTools → *Application* → *Service Workers* → *Unregister*. |
 | Dev-Server meldet „Invalid hook call“ nach `npm install` neuer Pakete | Dev-Server neu starten und die Seite neu laden. Neue Laufzeit-Pakete in `optimizeDeps.include` (`vite.config.ts`) eintragen. |
 | `npm install` warnt wegen `esbuild` „install scripts not yet covered by allowScripts“ | Unkritisch, Build und Dev-Server funktionieren. Optional: `npm install-scripts approve esbuild`. |
@@ -399,12 +354,13 @@ was eine Quelle anbietet. Audius (`src/providers/audius/`) ist ein vollständige
 
 ## Datenschutz
 
-- Kein Konto, keine Cookies, keine Analyse- oder Werbedienste.
+- Kein Konto. Die App selbst setzt keine Cookies und nutzt keine Analyse- oder Werbedienste.
 - Bibliothek und Einstellungen liegen im localStorage, eigene Dateien in der IndexedDB des Browsers. Sie verlassen
   das Gerät nicht.
-- Anfragen gehen nur an `api.audius.co` und die Audius-Content-Server sowie, falls eingerichtet, an
-  `api.jamendo.com` und die Jamendo-Server, jeweils für Suche, Metadaten, Bilder und Streams. Dabei werden
-  Suchbegriffe und die IP-Adresse an diese Dienste übertragen.
+- **YouTube:** Suchbegriffe gehen an den eigenen Zwischenserver (Cloudflare) und von dort ohne deine IP an Google.
+  Beim Abspielen lädt der YouTube-Player direkt von Google (youtube-nocookie.com); dabei erhält Google deine
+  IP-Adresse und kann Cookies setzen und Werbung zeigen ([Datenschutzerklärung von Google](https://policies.google.com/privacy)).
+- **Radio:** Senderliste von radio-browser.info, Streams direkt von den Sendern (IP-Adresse wird übertragen).
 
 ---
 
@@ -419,23 +375,18 @@ Entscheidungen, die im Auftrag offen waren:
 - **Lizenz des Codes:** MIT. Kann vor der Veröffentlichung geändert werden, Inhaber in `LICENSE` anpassen.
 - **Icons:** eigene kleine SVG-Icon-Komponente statt Icon-Bibliothek.
 - **Tailwind v4** mit `@tailwindcss/vite` (Theme über `@theme` in `index.css`, keine `tailwind.config.js`).
-- **Routing:** `BrowserRouter` mit SPA-Fallback. Adressen enthalten globale IDs (`/album/jamendo:12345`) und sind teilbar.
+- **Routing:** `BrowserRouter` mit SPA-Fallback. Adressen enthalten globale IDs (`/artist/youtube:UC…`) und sind teilbar.
 
 **Musikquellen**
-- **Jamendo-Key als `VITE_JAMENDO_CLIENT_ID`:** landet ohne Backend zwangsläufig im JavaScript, wird aber nie eingecheckt.
-- **Genres:** kuratierte Liste von 16 Jamendo-Tags. Jamendo bietet keinen Endpunkt für „alle Genres“.
-- **„Neu erschienen“** zeigt die neuesten Titel (nicht Alben), damit sie direkt abspielbar sind.
+- **YouTube statt Jamendo/Audius/Demo** (Wunsch: „alle Lieder raus, Radio bleibt, Lieder über YouTube“).
+  Alte Likes/Playlist-Einträge dieser Quellen werden beim ersten Start automatisch entfernt; Playlists bleiben.
+- **Nur der offizielle Weg:** sichtbarer IFrame-Player statt „nur Ton“ – alles andere verstößt gegen die
+  YouTube-Richtlinien (siehe oben).
+- **Zwischenserver statt Schlüssel im Browser:** schützt den Schlüssel und spart über den gemeinsamen Cache Kontingent.
+- **Suche nur mit Enter** wegen der 100 Punkte pro Suche. Genre-Seiten sind Suchen und daher 24 h gecacht.
+- **Trend-Regale:** eigenes Land (aus der Browsersprache), USA, Großbritannien.
+- **Video-Fenster schließen = Pause**, weil Abspielen ohne sichtbaren Player nicht erlaubt ist.
 - **Suche** über alle Quellen parallel. Fällt eine aus, erscheinen die übrigen Ergebnisse mit einem Hinweis.
-- **Demo-Tracks:** selbst synthetisiert (CC0) und als WAV gespeichert (ohne Encoder-Abhängigkeit). Detailseiten
-  gibt es für sie nicht.
-
-- **Audius als zweite Quelle** (nachträglich ergänzt): ohne Key nutzbar und mit aktueller Musik. Weil Audius-Musik
-  meist nicht CC-lizenziert ist, gibt es statt einer Lizenzangabe die Namensnennung mit Link zur Originalseite.
-  Audius-Regale stehen auf der Startseite vor Jamendo.
-- **Genres pro Quelle:** Audius und Jamendo haben unterschiedliche Genre-Namen und werden deshalb getrennt angezeigt.
-  Adressen: `/genre/audius:Hip-Hop%2FRap`. Alte Adressen ohne Quelle (`/genre/jazz`) gelten als Jamendo.
-- **Gesperrte Quelle = ein Hinweis:** Ist eine Quelle grundsätzlich nicht nutzbar (z.B. Jamendo-Key gesperrt), zeigt
-  die Startseite einen einzigen Hinweis statt einer Fehlermeldung pro Regal.
 
 **Player**
 - Gespeichert werden nur Einstellungen (Lautstärke, Stumm, Shuffle, Repeat). Die Warteschlange beginnt nach dem
@@ -458,12 +409,8 @@ Entscheidungen, die im Auftrag offen waren:
 
 **PWA & Deployment**
 - Update-Strategie „prompt“ (kein ungefragtes Neuladen während der Wiedergabe).
-- Demo-Tracks im Precache (ca. 4 MB), damit auch der erste Offline-Start etwas abspielen kann.
 - Kein Service Worker im Dev-Server. `optimizeDeps.include` verhindert gemischte React-Chunks beim Entwickeln.
 - Vollbild-Player nur mobil erreichbar, auf dem Desktop zeigt die Player-Leiste bereits alles.
-- **Keine Content-Security-Policy** in den Hosting-Headern: Die Stream- und Bild-Hosts von Jamendo ließen sich ohne
-  echten Key nicht vollständig prüfen, und eine zu strenge CSP würde die Wiedergabe still blockieren. Gesetzt sind
-  `nosniff`, `Referrer-Policy`, `Permissions-Policy` und `X-Frame-Options`. Eine CSP lässt sich nach dem ersten
-  Deployment ergänzen, z.B. `default-src 'self'; img-src 'self' blob: data: https://*.jamendo.com;
-  media-src 'self' blob: https://*.jamendo.com; connect-src 'self' https://api.jamendo.com`. Danach die Konsole
-  auf blockierte Anfragen prüfen.
+- **Keine Content-Security-Policy** in den Hosting-Headern: Radiosender streamen von tausenden verschiedenen Servern,
+  eine CSP müsste `media-src https:` erlauben und brächte wenig. Gesetzt sind `nosniff`, `Referrer-Policy`
+  (nötig für den YouTube-Player), `Permissions-Policy` und `X-Frame-Options`.

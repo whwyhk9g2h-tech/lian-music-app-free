@@ -61,6 +61,21 @@ function prune(s: Pick<LibraryState, 'tracks' | 'liked' | 'playlists' | 'history
   return out;
 }
 
+type Persisted = Pick<LibraryState, 'tracks' | 'liked' | 'playlists' | 'history'>;
+const CURRENT_SOURCES = ['youtube:', 'radio:', 'local:'];
+
+/**
+ * Version 1 → 2: Jamendo, Audius und Demo-Tracks wurden entfernt. Deren Einträge (Likes, Playlist-Titel,
+ * Verlauf) lassen sich nicht mehr abspielen und werden beim Start gelöscht. Playlists selbst bleiben.
+ */
+export function dropRemovedSources(s: Persisted): Persisted {
+  const keep = (id: string) => CURRENT_SOURCES.some((p) => id.startsWith(p));
+  const liked = (s.liked ?? []).filter((l) => keep(l.id));
+  const history = (s.history ?? []).filter((h) => keep(h.id));
+  const playlists = (s.playlists ?? []).map((p) => ({ ...p, trackIds: p.trackIds.filter(keep) }));
+  return { liked, history, playlists, tracks: prune({ tracks: s.tracks ?? {}, liked, history, playlists }) };
+}
+
 const withTracks = (tracks: Record<string, Track>, add: Track[]) => {
   const next = { ...tracks };
   for (const t of add) next[t.id] = t;
@@ -174,9 +189,10 @@ export const useLibraryStore = create<LibraryState>()(
     }),
     {
       name: 'tonfluss.library',
-      version: 1,
+      version: 2,
       storage: createJSONStorage(safeLocalStorage),
       partialize: (s) => ({ tracks: s.tracks, liked: s.liked, playlists: s.playlists, history: s.history }),
+      migrate: (persisted, version) => (version < 2 ? dropRemovedSources(persisted as Persisted) : persisted) as LibraryState,
     },
   ),
 );

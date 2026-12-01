@@ -4,9 +4,9 @@
  */
 import type { Track } from '@/types/music';
 
-/** Ohne Netz abspielbar: eigene Dateien, Demo-Tracks (im App-Cache) oder gespeicherte Offline-Kopie. */
+/** Ohne Netz abspielbar: eigene Dateien (inkl. Aufnahmen) oder gespeicherte Offline-Kopie. */
 export function isAvailableOffline(track: Track, offlineIds: ReadonlySet<string>): boolean {
-  return track.provider === 'local' || track.provider === 'demo' || offlineIds.has(track.id);
+  return track.provider === 'local' || offlineIds.has(track.id);
 }
 
 /** Darf offline gespeichert werden? */

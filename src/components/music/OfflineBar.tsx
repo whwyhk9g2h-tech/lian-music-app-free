@@ -15,7 +15,8 @@ export default function OfflineBar({ tracks }: { tracks: Track[] }) {
 
   const offline = songs.filter((t) => isAvailableOffline(t, ids));
   const savable = songs.filter((t) => !isAvailableOffline(t, ids) && canSaveOffline(t));
-  const blocked = songs.length - offline.length - savable.length;
+  const youtube = songs.filter((t) => t.provider === 'youtube').length;
+  const blocked = songs.length - offline.length - savable.length - youtube;
   const removable = songs.filter((t) => ids.has(t.id));
   const pct = progress ? Math.round((progress.done / Math.max(1, progress.total)) * 100) : 0;
 
@@ -27,6 +28,11 @@ export default function OfflineBar({ tracks }: { tracks: Track[] }) {
           <span className="font-semibold">
             {offline.length} von {songs.length} Titeln offline verfügbar
           </span>
+          {youtube > 0 && (
+            <span className="block text-xs text-mist-500">
+              {youtube} YouTube-{youtube === 1 ? 'Titel braucht' : 'Titel brauchen'} Internet – YouTube erlaubt kein Herunterladen.
+            </span>
+          )}
           {blocked > 0 && (
             <span className="block text-xs text-mist-500">
               {blocked} Titel {blocked === 1 ? 'kann' : 'können'} nicht offline gespeichert werden – die Künstler:innen erlauben keinen Download.

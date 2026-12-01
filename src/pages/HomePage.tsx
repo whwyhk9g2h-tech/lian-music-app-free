@@ -1,12 +1,12 @@
 import TrackCard from '@/components/music/TrackCard';
 import Shelf from '@/components/music/Shelf';
-import SetupNotice from '@/components/music/SetupNotice';
 import { CardGrid, GenreTile } from '@/components/music/Cards';
 import ErrorState from '@/components/ui/ErrorState';
 import Cover from '@/components/ui/Cover';
 import Icon from '@/components/ui/Icon';
-import { demoTracks } from '@/providers/demo';
-import { jamendoProvider } from '@/providers/jamendo';
+import { Link } from 'react-router-dom';
+import StationGrid from '@/components/radio/StationGrid';
+import { guessCountry, radioProvider } from '@/providers/radio';
 import { availableProviders } from '@/providers';
 import { ProviderError, type MusicProvider, type ShelfDef } from '@/providers/types';
 import { useAsync, useDocumentTitle } from '@/lib/hooks';
@@ -67,7 +67,7 @@ function TrackShelf({ shelf }: { shelf: ShelfDef }) {
 }
 
 /**
- * Alle Regale einer Quelle. Ist die Quelle grundsätzlich nicht nutzbar (z.B. Jamendo-Key gesperrt),
+ * Alle Regale einer Quelle. Ist die Quelle grundsätzlich nicht nutzbar (z.B. YouTube-Schlüssel fehlt),
  * erscheint statt mehrerer gleicher Fehlermeldungen nur ein Hinweis.
  */
 function ProviderShelves({ provider }: { provider: MusicProvider }) {
@@ -113,15 +113,28 @@ export default function HomePage() {
         </Shelf>
       ))}
 
-      <Shelf id="demo-heading" title="Demo-Tracks" aside={<span className="text-xs text-mist-500">Selbst erzeugt · CC0</span>}>
-        <CardGrid>
-          {demoTracks.map((t, i) => (
-            <TrackCard key={t.id} tracks={demoTracks} index={i} />
-          ))}
-        </CardGrid>
-      </Shelf>
-
-      {!jamendoProvider.isAvailable() && <SetupNotice />}
+      <RadioTeaser />
     </div>
+  );
+}
+
+/** Ein paar beliebte Sender aus dem eigenen Land – mit Link zur Radio-Seite. */
+function RadioTeaser() {
+  const country = guessCountry();
+  const res = useAsync((signal) => radioProvider.searchStations({ countrycode: country, limit: 6, signal }), [country]);
+  if (res.error != null || (!res.loading && !res.data?.length)) return null;
+  return (
+    <Shelf
+      id="radio-teaser"
+      title="Radio live"
+      loading={res.loading}
+      aside={
+        <Link to="/radio" className="text-sm text-mist-500 hover:text-mist-100 hover:underline">
+          Alle Sender
+        </Link>
+      }
+    >
+      {res.data && <StationGrid stations={res.data} label="Beliebte Radiosender" />}
+    </Shelf>
   );
 }

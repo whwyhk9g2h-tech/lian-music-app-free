@@ -31,7 +31,7 @@ export async function searchAll(query: string, signal?: AbortSignal): Promise<Ag
 
 /** Löst eine globale ID (aus der URL) in Provider + native ID auf. */
 export function resolveId(id: string | undefined): { provider: MusicProvider; nativeId: string } {
-  if (!id || !id.includes(':')) throw new ProviderError('demo', 'not-found', 'Ungültige Adresse.');
+  if (!id || !id.includes(':')) throw new ProviderError('local', 'not-found', 'Ungültige Adresse.');
   const { provider, nativeId } = parseGlobalId(id as GlobalId);
   const p = getProvider(provider);
   if (!p) throw new ProviderError(provider, 'not-found', 'Unbekannte Quelle.');

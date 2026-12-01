@@ -12,11 +12,11 @@ export function describeError(error: unknown): { title: string; text: string; re
       case 'rate-limit':
         return { title: 'Kurze Pause nötig', text: error.message, retry: true };
       case 'offline':
-        return { title: 'Keine Verbindung', text: `${error.message} Demo-Tracks und lokale Dateien funktionieren weiterhin.`, retry: true };
+        return { title: 'Keine Verbindung', text: `${error.message} Eigene Dateien und Radio-Aufnahmen funktionieren weiterhin.`, retry: true };
       case 'not-configured':
         return {
-          title: 'Jamendo ist nicht eingerichtet',
-          text: `${error.message} Die Client-ID gehört als VITE_JAMENDO_CLIENT_ID in die Datei .env.local, danach den Dev-Server neu starten (siehe README).`,
+          title: 'YouTube ist noch nicht eingerichtet',
+          text: `${error.message} Der YouTube-API-Schlüssel gehört als Secret YOUTUBE_API_KEY in die Cloudflare-Einstellungen (lokal: Datei .dev.vars), siehe README. Radio und eigene Dateien funktionieren trotzdem.`,
           retry: false,
         };
       case 'not-found':

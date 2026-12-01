@@ -111,7 +111,7 @@ export async function deleteLocal(id: string): Promise<void> {
 
 /* ---------- Offline-Kopien (nur Titel mit Download-Erlaubnis) ---------- */
 
-/** Speichert die Audiodaten eines Titels unter seiner globalen ID (z.B. "audius:abc"). */
+/** Speichert die Audiodaten eines Titels unter seiner globalen ID (z.B. "local:abc"). */
 export async function putOffline(trackId: string, audio: Blob): Promise<void> {
   const db = await openDb();
   const tx = db.transaction(OFFLINE, 'readwrite');

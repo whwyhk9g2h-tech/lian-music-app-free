@@ -68,7 +68,7 @@ export default function RecorderPanel() {
             {!supported
               ? 'Dein Browser unterstützt keine Aufnahmen.'
               : !isLive
-                ? 'Aufnehmen geht bei Radiosendern. Songs kannst du – wenn erlaubt – über eine Playlist offline speichern.'
+                ? 'Aufnehmen geht nur bei Radiosendern. YouTube-Titel dürfen nicht aufgenommen oder heruntergeladen werden.'
                 : fxUnavailable
                   ? 'Dieser Sender erlaubt keine Aufnahme im Browser.'
                   : `Nimmt „${current?.track.title}“ auf.`}

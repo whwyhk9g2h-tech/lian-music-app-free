@@ -9,12 +9,12 @@ import { useAsync, useDocumentTitle } from '@/lib/hooks';
 import { ProviderError } from '@/providers/types';
 import type { ProviderId } from '@/types/music';
 
-/** "/genre/audius:Hip-Hop%2FRap" → { provider: 'audius', tag: 'Hip-Hop/Rap' }. Alte Adressen ohne Quelle = Jamendo. */
+/** "/genre/youtube:hiphop" → { provider: 'youtube', tag: 'hiphop' }. Adressen ohne Quelle gelten als YouTube. */
 export function parseGenreParam(param: string): { providerId: ProviderId; tag: string } {
   const decoded = decodeURIComponent(param);
   const i = decoded.indexOf(':');
   if (i > 0) return { providerId: decoded.slice(0, i) as ProviderId, tag: decoded.slice(i + 1) };
-  return { providerId: 'jamendo', tag: decoded };
+  return { providerId: 'youtube', tag: decoded };
 }
 
 export default function GenrePage() {

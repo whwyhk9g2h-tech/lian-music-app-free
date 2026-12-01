@@ -15,3 +15,4 @@ coverage
 .wrangler
 # lokale Werkzeug-Konfiguration (Claude-App)
 .claude/
+.dev.vars

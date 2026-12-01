@@ -9,6 +9,8 @@ import OfflineBanner from '@/components/ui/OfflineBanner';
 import FileDropOverlay from '@/components/local/FileDropOverlay';
 import PwaPrompt from '@/components/pwa/PwaPrompt';
 import NowPlaying from '@/components/player/NowPlaying';
+import VideoDock from '@/components/player/VideoDock';
+import { useVideoStore } from '@/store/videoStore';
 import { useLocalStore } from '@/store/localStore';
 import { useOfflineStore } from '@/store/offlineStore';
 import { startAudioEngine } from '@/player/audioEngine';
@@ -25,6 +27,7 @@ export default function AppShell() {
     void useOfflineStore.getState().load();
   }, []);
   useKeyboardShortcuts();
+  const videoShown = useVideoStore((s) => s.active && !s.closed);
 
   return (
     <div className="flex h-full flex-col">
@@ -42,7 +45,7 @@ export default function AppShell() {
           tabIndex={-1}
           className="min-w-0 flex-1 overflow-y-auto bg-gradient-to-b from-ink-800 to-ink-900 md:rounded-xl"
         >
-          <div className="mx-auto max-w-7xl px-4 py-6 md:px-8">
+          <div className={`mx-auto max-w-7xl px-4 py-6 md:px-8 ${videoShown ? 'pb-[230px] md:pb-[200px]' : ''}`}>
             <Outlet />
           </div>
         </main>
@@ -54,6 +57,7 @@ export default function AppShell() {
       <FileDropOverlay />
       <PwaPrompt />
       <NowPlaying />
+      <VideoDock />
     </div>
   );
 }

@@ -50,6 +50,11 @@ export class ProviderError extends Error {
 export interface MusicProvider {
   readonly id: ProviderId;
   readonly displayName: string;
+  /**
+   * Wie der Player die Titel abspielt: 'audio' (Standard) = direkte Audio-Adresse über resolveStreamUrl,
+   * 'youtube' = offizieller, sichtbarer YouTube-IFrame-Player (Track-ID ist die Video-ID).
+   */
+  readonly playback?: 'audio' | 'youtube';
 
   /** false, wenn z.B. der API-Key fehlt. Die UI blendet die Quelle dann aus. */
   isAvailable(): boolean;

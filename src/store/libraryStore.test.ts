@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { HISTORY_LIMIT, moveItem, useLibraryStore } from './libraryStore';
+import { HISTORY_LIMIT, dropRemovedSources, moveItem, useLibraryStore } from './libraryStore';
 import { fakeTrack, fakeTracks } from '@/test/fixtures';
+import type { Track } from '@/types/music';
 
 const lib = () => useLibraryStore.getState();
 const pl = (id: string) => lib().playlists.find((p) => p.id === id)!;
@@ -88,7 +89,7 @@ describe('Playlists', () => {
   it('resolve liefert Titel in Reihenfolge und überspringt fehlende', () => {
     const [a, b] = fakeTracks(2);
     const id = lib().createPlaylist('P', [a, b]);
-    expect(lib().resolve([...pl(id).trackIds, 'demo:fehlt']).map((t) => t.title)).toEqual(['Track 1', 'Track 2']);
+    expect(lib().resolve([...pl(id).trackIds, 'local:fehlt']).map((t) => t.title)).toEqual(['Track 1', 'Track 2']);
   });
 });
 
@@ -131,5 +132,21 @@ describe('Verlauf', () => {
     lib().clearHistory();
     expect(lib().history).toEqual([]);
     expect(lib().tracks).toEqual({});
+  });
+});
+
+describe('Migration auf Version 2 (entfernte Quellen)', () => {
+  it('löscht Jamendo-, Audius- und Demo-Einträge, behält Playlists und aktuelle Quellen', () => {
+    const t = (id: string) => ({ ...fakeTrack(1), id: id as Track['id'] });
+    const out = dropRemovedSources({
+      tracks: { 'jamendo:1': t('jamendo:1'), 'local:a': t('local:a'), 'radio:r': t('radio:r') },
+      liked: [{ id: 'jamendo:1' as Track['id'], at: 1 }, { id: 'local:a', at: 2 }],
+      history: [{ id: 'audius:x' as Track['id'], at: 1 }, { id: 'radio:r', at: 2 }],
+      playlists: [{ id: 'p', name: 'Mix', trackIds: ['demo:1' as Track['id'], 'local:a'], createdAt: 1, updatedAt: 1 }],
+    });
+    expect(out.liked.map((l) => l.id)).toEqual(['local:a']);
+    expect(out.history.map((h) => h.id)).toEqual(['radio:r']);
+    expect(out.playlists[0].trackIds).toEqual(['local:a']);
+    expect(Object.keys(out.tracks).sort()).toEqual(['local:a', 'radio:r']);
   });
 });

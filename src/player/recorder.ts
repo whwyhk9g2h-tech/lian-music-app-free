@@ -2,7 +2,7 @@
  * Aufnahme von Radiosendern (Live-Streams) für die private Nutzung.
  * Ablauf: Aufnahme anfordern → Engine schaltet auf die Web-Audio-Kette → MediaRecorder nimmt den Abgriff auf
  * → beim Stoppen wird die Datei unter "Lokale Dateien" gespeichert.
- * Songs (Audius, Jamendo) werden bewusst nicht aufgenommen – dafür gibt es "Offline speichern", wo erlaubt.
+ * YouTube-Titel werden nie aufgenommen (YouTube-Richtlinien) – sie laufen gar nicht über Web Audio.
  */
 import { usePlayerStore } from '@/store/playerStore';
 import { useRecorderStore } from '@/store/recorderStore';

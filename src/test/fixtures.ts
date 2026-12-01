@@ -2,8 +2,8 @@ import type { Track } from '@/types/music';
 
 export function fakeTrack(n: number): Track {
   return {
-    id: `demo:t${n}`,
-    provider: 'demo',
+    id: `local:t${n}`,
+    provider: 'local',
     title: `Track ${n}`,
     artistName: 'Testband',
     duration: 100 + n,
