@@ -17,6 +17,9 @@ React · TypeScript · Vite · Tailwind CSS · Zustand · läuft komplett im Gra
   Suche nach Name (weltweit), Stöbern nach Land und Genre, Lieblingssender, Zappen mit Weiter/Zurück, LIVE-Anzeige.
 - **Bibliothek:** Songs liken, Playlists erstellen, umbenennen, löschen und per Drag & Drop sortieren (Maus, Touch,
   Tastatur), „Zuletzt gehört“.
+- **Offline hören:** Playlists offline speichern, aber nur Titel, deren Künstler:innen den Download erlauben.
+- **Klang & Aufnahme** (Seitenmenü bzw. im Handy-Player): Equalizer mit Bass, Mitten und Höhen samt
+  Voreinstellungen. Radiosender lassen sich für die private Nutzung aufnehmen.
 - **Eigene Dateien:** MP3, M4A, FLAC, OGG, WAV … hinzufügen (Button oder auf die App ziehen). Titel, Künstler, Album
   und Cover werden aus den Tags gelesen. Gespeichert wird nur lokal im Browser (IndexedDB).
 - **PWA:** installierbar, App und Demo-Tracks laufen offline, Update-Hinweis bei neuen Versionen.
@@ -62,7 +65,7 @@ Demo-Tracks und eigene Dateien. Der Jamendo-Key schaltet zusätzlich die Creativ
 | Befehl | Zweck |
 |---|---|
 | `npm run dev` | Entwicklungsserver mit Hot Reload (http://localhost:5173) |
-| `npm test` | 141 Unit-Tests (Vitest) |
+| `npm test` | 153 Unit-Tests (Vitest) |
 | `npm run typecheck` | TypeScript prüfen |
 | `npm run build` | Produktions-Build nach `dist/` inkl. Service Worker |
 | `npm run preview` | Produktions-Build lokal testen (http://localhost:4173), z.B. PWA/Offline |
@@ -178,6 +181,12 @@ npx vercel --prod          # Produktions-Deployment
   gepflegte Datenbank, ausdrücklich für Apps gedacht und ohne Key.
 - Tonfluss spielt nur die **öffentlichen Live-Streams** direkt von den Servern der Sender ab. Es wird nichts
   aufgezeichnet, gespeichert oder weiterverbreitet. Die Rechte an den Programmen liegen bei den Sendern.
+- **Aufnahmen** sind nur für private Zwecke gedacht. Die App weist darauf hin. Weitergeben oder Veröffentlichen
+  ist nicht erlaubt.
+- **YouTube** ist nicht eingebaut: Die Nutzungs- und API-Bedingungen von YouTube verbieten es, Audio aus Videos
+  herauszulösen, im Hintergrund abzuspielen oder herunterzuladen, auch mit Erlaubnis einzelner Rechteinhaber.
+  Erlaubt wäre nur der offizielle, sichtbare YouTube-Player (IFrame-API), der sich nicht mit Equalizer, Aufnahme oder
+  Offline kombinieren lässt.
 - **TuneIn** ist nicht eingebaut: TuneIn hat keine offene, kostenlose Schnittstelle, und das Abgreifen der Sender
   verstieße gegen die Nutzungsbedingungen.
 
@@ -255,6 +264,25 @@ Die Kürzel sind inaktiv, solange ein Eingabefeld fokussiert ist. Auf Buttons be
 - **Land:** Die Voreinstellung kommt aus der Browsersprache (z.B. `de-CH` → Schweiz) und wird gespeichert.
   Die **Namenssuche läuft weltweit**, der Länderfilter gilt beim Stöbern und für Genres.
 - **Lieblingssender:** über das Herz. Sie erscheinen oben auf der Radio-Seite, nicht unter „Lieblingssongs“.
+
+### Equalizer, Aufnahme und Offline
+
+- **Audio-Engine mit zwei Elementen** (`src/player/audioEngine.ts`): normale Wiedergabe und eine Web-Audio-Kette
+  (`src/player/audioGraph.ts`): Bass (Low-Shelf 150 Hz) → Mitten (Peaking 1 kHz) → Höhen (High-Shelf 4,5 kHz)
+  → Aufnahme-Abgriff und Lautstärke. Die Kette wird **nur benutzt, solange der Equalizer an ist oder aufgenommen
+  wird**. Sonst läuft alles wie vorher, auch die Hintergrund-Wiedergabe auf dem iPhone. Beim Umschalten bleibt die
+  Position erhalten.
+- **Ohne CORS kein Web Audio:** Fremde Server müssen den Zugriff erlauben, sonst wäre der Ton über Web Audio stumm.
+  Die meisten Radiosender und Audius erlauben ihn. Scheitert das Effekt-Element, wechselt die Engine automatisch
+  auf normale Wiedergabe. Der Titel spielt weiter, nur ohne Equalizer, und das Panel zeigt einen Hinweis.
+- **Aufnahme** (`src/player/recorder.ts`): nur **Radiosender**, als private Kopie einer öffentlichen Sendung.
+  MediaRecorder (WebM/Opus, in Safari M4A) nimmt den Abgriff auf. Gespeichert wird unter „Lokale Dateien“, dort
+  offline abspielbar und über „…“ → „Als Datei speichern“ auf das Gerät exportierbar. Wechselt der Sender, wird
+  automatisch gespeichert. Songs von Audius oder Jamendo werden bewusst nicht aufgenommen.
+- **Offline-Playlists** (`src/player/offline.ts`, `src/store/offlineStore.ts`): „Offline speichern“ auf der
+  Playlist-Seite lädt nur Titel mit **Download-Freigabe** herunter (Audius `is_downloadable`, Jamendo
+  `audiodownload_allowed`) und legt sie in IndexedDB ab (`offlineAudio`). Beim Abspielen hat die Offline-Kopie
+  Vorrang, ganz ohne Netz. Eigene Dateien, Aufnahmen und Demo-Tracks sind ohnehin offline verfügbar.
 
 ### Bibliothek
 
@@ -335,7 +363,7 @@ was eine Quelle anbietet. Audius (`src/providers/audius/`) ist ein vollständige
 
 ## Tests
 
-`npm test`: 141 Unit-Tests mit Vitest in der Node-Umgebung, ohne Browser. Dazu kommen
+`npm test`: 153 Unit-Tests mit Vitest in der Node-Umgebung, ohne Browser. Dazu kommen
 `providers/audius/audius.test.ts` (Mapper, Filter, Lizenzen, Cover-Ersatzserver, Fehler, Stream-URL) und
 `providers/radio/radio.test.ts` (Sender-Filter, Dubletten, Server-Ausweichen, Klick-Zählung, Land aus der Sprache).
 

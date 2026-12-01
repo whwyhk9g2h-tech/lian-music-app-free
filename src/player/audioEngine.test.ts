@@ -17,6 +17,7 @@ class FakeAudio extends EventTarget {
   volume = 1;
   muted = false;
   preload = '';
+  crossOrigin: string | null = null;
   error: { code: number } | null = null;
   playCalls = 0;
   get src() {
@@ -61,8 +62,15 @@ beforeEach(() => {
   usePlayerStore.setState({ ...emptyQueue(), isPlaying: false, currentTime: 0, duration: 0, errorStreak: 0, seekRequest: null, volume: 0.8, muted: false });
   useLibraryStore.setState({ tracks: {}, liked: [], playlists: [], history: [] });
   useToastStore.setState({ toasts: [] });
-  audio = new FakeAudio();
-  stop = startAudioEngine(() => audio as unknown as HTMLAudioElement);
+  // Die Engine erzeugt zwei Elemente (normal + Effekte). Ohne Web Audio (Node) bleibt das erste aktiv.
+  const created: FakeAudio[] = [];
+  stop = startAudioEngine(() => {
+    const a = new FakeAudio();
+    created.push(a);
+    return a as unknown as HTMLAudioElement;
+  });
+  audio = created[0];
+  expect(created[1].crossOrigin).toBe('anonymous');
 });
 afterEach(() => stop());
 

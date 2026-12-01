@@ -19,9 +19,11 @@ export interface LocalMeta {
 }
 
 const DB_NAME = 'tonfluss';
-const DB_VERSION = 1;
+/** v2: Speicher für Offline-Kopien erlaubter Titel (offlineAudio) */
+const DB_VERSION = 2;
 const META = 'localMeta';
 const AUDIO = 'localAudio';
+const OFFLINE = 'offlineAudio';
 
 let dbPromise: Promise<IDBDatabase> | null = null;
 
@@ -38,6 +40,7 @@ function openDb(): Promise<IDBDatabase> {
       const db = req.result;
       if (!db.objectStoreNames.contains(META)) db.createObjectStore(META, { keyPath: 'id' });
       if (!db.objectStoreNames.contains(AUDIO)) db.createObjectStore(AUDIO);
+      if (!db.objectStoreNames.contains(OFFLINE)) db.createObjectStore(OFFLINE);
     };
     req.onsuccess = () => {
       const db = req.result;
@@ -104,4 +107,32 @@ export async function deleteLocal(id: string): Promise<void> {
   tx.objectStore(META).delete(id);
   tx.objectStore(AUDIO).delete(id);
   await done(tx);
+}
+
+/* ---------- Offline-Kopien (nur Titel mit Download-Erlaubnis) ---------- */
+
+/** Speichert die Audiodaten eines Titels unter seiner globalen ID (z.B. "audius:abc"). */
+export async function putOffline(trackId: string, audio: Blob): Promise<void> {
+  const db = await openDb();
+  const tx = db.transaction(OFFLINE, 'readwrite');
+  tx.objectStore(OFFLINE).put(audio, trackId);
+  await done(tx);
+}
+
+export async function getOffline(trackId: string): Promise<Blob | undefined> {
+  const db = await openDb();
+  return request(db.transaction(OFFLINE, 'readonly').objectStore(OFFLINE).get(trackId) as IDBRequest<Blob | undefined>);
+}
+
+export async function deleteOffline(trackId: string): Promise<void> {
+  const db = await openDb();
+  const tx = db.transaction(OFFLINE, 'readwrite');
+  tx.objectStore(OFFLINE).delete(trackId);
+  await done(tx);
+}
+
+export async function listOfflineIds(): Promise<string[]> {
+  const db = await openDb();
+  const keys = await request(db.transaction(OFFLINE, 'readonly').objectStore(OFFLINE).getAllKeys());
+  return keys.map(String);
 }

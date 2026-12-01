@@ -12,6 +12,8 @@ export interface JamendoTrack {
   album_image?: string;
   image?: string;
   audio?: string;
+  audiodownload?: string;
+  audiodownload_allowed?: boolean;
   license_ccurl?: string;
   shareurl?: string;
   releasedate?: string;
@@ -59,6 +61,8 @@ export function mapTrack(t: JamendoTrack): Track {
     duration: Number(t.duration) || 0,
     coverUrl: nonEmpty(t.album_image) ?? nonEmpty(t.image),
     streamUrl: nonEmpty(t.audio),
+    // CC-Titel, bei denen Jamendo den Download freigibt
+    downloadUrl: t.audiodownload_allowed ? nonEmpty(t.audiodownload) : undefined,
     license: licenseFromUrl(t.license_ccurl),
     sourceUrl: nonEmpty(t.shareurl),
     releaseDate: nonEmpty(t.releasedate),

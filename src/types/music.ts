@@ -34,6 +34,11 @@ export interface Track {
   releaseDate?: string;
   /** Live-Stream (Radiosender): keine Dauer, kein Spulen */
   live?: boolean;
+  /**
+   * Nur gesetzt, wenn die Quelle bzw. die Künstler:innen den Download erlauben (z.B. Audius "downloadable",
+   * Jamendo "audiodownload_allowed"). Dann darf der Titel offline gespeichert werden.
+   */
+  downloadUrl?: string;
 }
 
 export interface Artist {

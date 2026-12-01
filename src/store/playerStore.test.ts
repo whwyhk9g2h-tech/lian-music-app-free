@@ -127,6 +127,20 @@ describe('playerStore', () => {
     expect(curTitle()).toBe('Track 1');
   });
 
+  it('Equalizer: Bänder begrenzen, Voreinstellungen, Einschalten beim Verstellen', () => {
+    usePlayerStore.setState({ eqEnabled: false, eq: { bass: 0, mid: 0, treble: 0 } });
+    st().setEqBand('bass', 30);
+    expect(st().eq.bass).toBe(12);
+    expect(st().eqEnabled).toBe(true);
+    st().setEqBand('treble', -7.6);
+    expect(st().eq.treble).toBe(-8);
+    st().applyEqPreset('vocal');
+    expect(st().eq).toEqual({ bass: -2, mid: 5, treble: 2 });
+    st().toggleEq(false);
+    st().applyEqPreset('flat');
+    expect(st().eqEnabled).toBe(false);
+  });
+
   it('Entfernen des letzten Titels stoppt die Wiedergabe', () => {
     st().playTracks(fakeTracks(1));
     st().removeFromQueue(0);

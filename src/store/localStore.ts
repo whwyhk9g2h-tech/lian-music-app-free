@@ -4,7 +4,7 @@
  */
 import { create } from 'zustand';
 import type { Track } from '@/types/music';
-import { deleteLocal, isIndexedDbAvailable, listLocal, type LocalMeta } from '@/providers/local/repository';
+import { addLocal, deleteLocal, getAudio, isIndexedDbAvailable, listLocal, type LocalMeta } from '@/providers/local/repository';
 import { importFiles, type ImportResult } from '@/providers/local/importer';
 import { useLibraryStore } from './libraryStore';
 import { usePlayerStore } from './playerStore';
@@ -42,6 +42,8 @@ interface LocalState {
   progress: { done: number; total: number } | null;
   load: () => Promise<void>;
   addFiles: (files: File[]) => Promise<ImportResult | null>;
+  /** Speichert eine Radio-Aufnahme als lokale Datei. */
+  addRecording: (blob: Blob, meta: { title: string; artist: string; duration: number; fileName: string }) => Promise<void>;
   remove: (id: string) => Promise<void>;
 }
 
@@ -94,6 +96,22 @@ export const useLocalStore = create<LocalState>((set, get) => ({
     }
   },
 
+  addRecording: async (blob, meta) => {
+    const entry: LocalMeta = {
+      id: typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `rec-${Date.now().toString(36)}`,
+      title: meta.title,
+      artist: meta.artist,
+      album: 'Radio-Aufnahmen',
+      duration: meta.duration,
+      fileName: meta.fileName,
+      size: blob.size,
+      mime: blob.type || 'audio/webm',
+      addedAt: Date.now(),
+    };
+    await addLocal(entry, blob);
+    set(withTracks([entry, ...get().items]));
+  },
+
   remove: async (id) => {
     const meta = get().items.find((m) => m.id === id);
     await deleteLocal(id);
@@ -111,3 +129,19 @@ export const useLocalStore = create<LocalState>((set, get) => ({
     if (meta) toast(`„${meta.title}“ vom Gerät gelöscht`);
   },
 }));
+
+/** Lokale Datei (eigene Datei oder Aufnahme) als echte Datei auf dem Gerät speichern. */
+export async function saveLocalFileToDevice(id: string): Promise<boolean> {
+  const meta = useLocalStore.getState().items.find((m) => m.id === id);
+  const blob = await getAudio(id);
+  if (!meta || !blob) return false;
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = meta.fileName;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  return true;
+}

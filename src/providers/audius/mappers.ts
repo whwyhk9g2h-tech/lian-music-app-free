@@ -39,9 +39,11 @@ export interface AudiusTrack {
   license?: string | null;
   is_streamable?: boolean;
   is_stream_gated?: boolean;
+  is_download_gated?: boolean;
+  is_downloadable?: boolean;
   is_delete?: boolean;
   is_available?: boolean;
-  access?: { stream?: boolean } | null;
+  access?: { stream?: boolean; download?: boolean } | null;
 }
 
 export interface AudiusPlaylist {
@@ -71,6 +73,13 @@ export function licenseFromAudius(raw?: string | null): License | undefined {
   return { name: `CC ${code}`, url: `https://creativecommons.org/licenses/${code.toLowerCase()}/4.0/deed.de` };
 }
 
+/** Download nur, wenn die Künstler:in ihn freigegeben hat und er nicht hinter einer Bezahl-/Folgen-Schranke liegt. */
+export function isDownloadable(t: AudiusTrack): boolean {
+  return t.is_downloadable === true && t.access?.download !== false && t.is_download_gated !== true;
+}
+
+const AUDIUS_API_BASE = 'https://api.audius.co/v1';
+
 const absolute = (permalink?: string | null) => (permalink ? `${AUDIUS_WEB}${permalink.startsWith('/') ? '' : '/'}${permalink}` : undefined);
 
 export function mapTrack(t: AudiusTrack): Track {
@@ -85,6 +94,7 @@ export function mapTrack(t: AudiusTrack): Track {
     license: licenseFromAudius(t.license),
     sourceUrl: absolute(t.permalink),
     releaseDate: nonEmpty(t.release_date)?.slice(0, 10),
+    downloadUrl: isDownloadable(t) ? `${AUDIUS_API_BASE}/tracks/${encodeURIComponent(t.id)}/download?app_name=Tonfluss` : undefined,
   };
 }
 

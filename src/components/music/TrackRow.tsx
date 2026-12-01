@@ -6,6 +6,7 @@ import Equalizer from '@/components/ui/Equalizer';
 import { formatTime } from '@/lib/format';
 import type { Track } from '@/types/music';
 import LikeButton from './LikeButton';
+import { useOfflineStore } from '@/store/offlineStore';
 import TrackMenu, { type ExtraMenuItem } from './TrackMenu';
 
 export interface TrackRowProps {
@@ -31,6 +32,7 @@ const TrackRow = forwardRef<HTMLLIElement, TrackRowProps>(function TrackRow(
   { track: t, index, active, playing, onPlay, showAlbum = true, showCover = true, handle, currentPlaylistId, menuExtra, style, dragging },
   ref,
 ) {
+  const offline = useOfflineStore((s) => s.ids.has(t.id));
   const cols = handle
     ? showAlbum
       ? 'grid-cols-[1.25rem_2rem_1fr_auto] md:grid-cols-[1.25rem_2rem_2fr_1fr_auto]'
@@ -92,6 +94,11 @@ const TrackRow = forwardRef<HTMLLIElement, TrackRowProps>(function TrackRow(
         </span>
       )}
       <span className="flex items-center gap-1 md:gap-2">
+        {offline && t.provider !== 'local' && t.provider !== 'demo' && (
+          <span title="Offline verfügbar" aria-label="Offline verfügbar" className="text-emerald-400">
+            <Icon name="offline" size={16} />
+          </span>
+        )}
         <LikeButton track={t} hoverOnly />
         <span className="hidden w-10 text-right text-sm tabular-nums text-mist-500 sm:block">{formatTime(t.duration)}</span>
         <TrackMenu track={t} currentPlaylistId={currentPlaylistId} extra={menuExtra} />

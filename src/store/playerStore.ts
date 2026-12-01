@@ -23,6 +23,11 @@ export interface PlayerState extends Q.QueueState {
   seekRequest: { time: number } | null;
   /** Anzahl defekter Titel in Folge (Schutz vor Endlosschleife). */
   errorStreak: number;
+  /** Equalizer (Web Audio). Werte in dB, −12 … +12 */
+  eqEnabled: boolean;
+  eq: EqSettings;
+  /** Der aktuelle Titel erlaubt keinen Zugriff per Web Audio (fehlendes CORS) → kein EQ/keine Aufnahme */
+  fxUnavailable: boolean;
 
   playTracks: (tracks: Track[], startIndex?: number) => void;
   togglePlay: () => void;
@@ -52,7 +57,32 @@ export interface PlayerState extends Q.QueueState {
   onEnded: () => void;
   onTrackError: (reason?: string) => void;
   onPlaybackStarted: () => void;
+
+  toggleEq: (on?: boolean) => void;
+  setEqBand: (band: keyof EqSettings, db: number) => void;
+  applyEqPreset: (preset: EqPresetId) => void;
+  setFxUnavailable: (v: boolean) => void;
 }
+
+export interface EqSettings {
+  bass: number;
+  mid: number;
+  treble: number;
+}
+
+export const EQ_LIMIT = 12;
+
+export const EQ_PRESETS = {
+  flat: { label: 'Neutral', eq: { bass: 0, mid: 0, treble: 0 } },
+  bass: { label: 'Bass-Boost', eq: { bass: 8, mid: 0, treble: 1 } },
+  vocal: { label: 'Stimme', eq: { bass: -2, mid: 5, treble: 2 } },
+  bright: { label: 'Brillant', eq: { bass: 0, mid: -1, treble: 7 } },
+  loudness: { label: 'Loudness', eq: { bass: 6, mid: -2, treble: 5 } },
+} as const satisfies Record<string, { label: string; eq: EqSettings }>;
+
+export type EqPresetId = keyof typeof EQ_PRESETS;
+
+const clampDb = (v: number) => Math.max(-EQ_LIMIT, Math.min(EQ_LIMIT, Math.round(v)));
 
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 
@@ -86,6 +116,9 @@ export const usePlayerStore = create<PlayerState>()(
         muted: false,
         queueOpen: false,
         nowPlayingOpen: false,
+        eqEnabled: false,
+        eq: { bass: 0, mid: 0, treble: 0 },
+        fxUnavailable: false,
         seekRequest: null,
         errorStreak: 0,
 
@@ -150,6 +183,12 @@ export const usePlayerStore = create<PlayerState>()(
           const next = open ?? !get().queueOpen;
           set({ queueOpen: next, ...(next ? { nowPlayingOpen: false } : {}) });
         },
+        toggleEq: (on) => set({ eqEnabled: on ?? !get().eqEnabled }),
+        setEqBand: (band, db) => set({ eq: { ...get().eq, [band]: clampDb(db) }, eqEnabled: true }),
+        applyEqPreset: (preset) => set({ eq: { ...EQ_PRESETS[preset].eq }, eqEnabled: preset !== 'flat' || get().eqEnabled }),
+        setFxUnavailable: (fxUnavailable) => {
+          if (get().fxUnavailable !== fxUnavailable) set({ fxUnavailable });
+        },
         toggleNowPlaying: (open) => {
           const next = open ?? !get().nowPlayingOpen;
           set({ nowPlayingOpen: next, ...(next ? { queueOpen: false } : {}) });
@@ -195,7 +234,7 @@ export const usePlayerStore = create<PlayerState>()(
       version: 1,
       storage: createJSONStorage(safeLocalStorage),
       // Nur Einstellungen speichern – die Queue enthält evtl. lokale Dateien und wird neu aufgebaut.
-      partialize: (s) => ({ volume: s.volume, muted: s.muted, repeat: s.repeat, shuffle: s.shuffle }),
+      partialize: (s) => ({ volume: s.volume, muted: s.muted, repeat: s.repeat, shuffle: s.shuffle, eqEnabled: s.eqEnabled, eq: s.eq }),
     },
   ),
 );

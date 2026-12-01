@@ -6,6 +6,44 @@ import InstallButton from '@/components/pwa/InstallButton';
 import { useLibraryStore } from '@/store/libraryStore';
 import { useLocalStore } from '@/store/localStore';
 import { navItems } from './navItems';
+import ToolsPanel from '@/components/player/ToolsPanel';
+import { usePlayerStore } from '@/store/playerStore';
+import { useRecorderStore } from '@/store/recorderStore';
+import { useState } from 'react';
+import { safeLocalStorage } from '@/lib/storage';
+
+const TOOLS_KEY = 'tonfluss.tools.open';
+
+/** Aufklappbare Karte "Klang & Aufnahme" unten im Seitenmenü. Zustand (offen/zu) wird gemerkt. */
+function ToolsCard() {
+  const [open, setOpen] = useState(() => safeLocalStorage().getItem(TOOLS_KEY) === '1');
+  const eqOn = usePlayerStore((s) => s.eqEnabled);
+  const recording = useRecorderStore((s) => s.phase === 'recording');
+  const toggle = () => {
+    setOpen((o) => {
+      safeLocalStorage().setItem(TOOLS_KEY, o ? '0' : '1');
+      return !o;
+    });
+  };
+  return (
+    <div className="max-h-[55%] shrink-0 overflow-y-auto rounded-xl bg-ink-900">
+      <button
+        type="button"
+        onClick={toggle}
+        aria-expanded={open}
+        aria-controls="tools-panel"
+        className="flex w-full items-center gap-3 px-5 py-3.5 text-left text-sm font-semibold text-mist-300 hover:text-mist-100"
+      >
+        <Icon name="sliders" size={18} />
+        <span className="flex-1">Klang & Aufnahme</span>
+        {recording && <span className="size-2 animate-pulse rounded-full bg-red-500" aria-label="Aufnahme läuft" />}
+        {eqOn && !recording && <span className="rounded bg-ember-500/20 px-1.5 text-[10px] font-bold text-ember-400">EQ</span>}
+        <Icon name="chevronDown" size={16} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
+      </button>
+      {open && <ToolsPanel className="px-5 pb-5" />}
+    </div>
+  );
+}
 
 export default function Sidebar() {
   const playlists = useLibraryStore((s) => s.playlists);
@@ -100,6 +138,7 @@ export default function Sidebar() {
           </NavLink>
         </div>
       </div>
+      <ToolsCard />
     </aside>
   );
 }

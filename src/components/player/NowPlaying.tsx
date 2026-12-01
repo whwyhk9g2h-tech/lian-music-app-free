@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import ToolsPanel from './ToolsPanel';
 import { Link, useLocation } from 'react-router-dom';
 import Cover from '@/components/ui/Cover';
 import Icon, { type IconName } from '@/components/ui/Icon';
@@ -19,6 +20,7 @@ export default function NowPlaying() {
   const repeat = usePlayerStore((s) => s.repeat);
   const s = usePlayerStore.getState();
   const closeRef = useRef<HTMLButtonElement>(null);
+  const [showTools, setShowTools] = useState(false);
   const location = useLocation();
 
   // Bei Navigation (z.B. Künstler-Link) schließen
@@ -68,20 +70,38 @@ export default function NowPlaying() {
         >
           <Icon name="chevronDown" size={26} />
         </button>
-        <p className="text-xs font-semibold uppercase tracking-wider text-mist-300">Läuft gerade</p>
-        <button
-          type="button"
-          onClick={() => s.toggleQueue(true)}
-          aria-label="Warteschlange öffnen"
-          className="grid size-10 place-items-center rounded-full text-mist-100 hover:bg-white/10"
-        >
-          <Icon name="queue" size={22} />
-        </button>
+        <p className="text-xs font-semibold uppercase tracking-wider text-mist-300">{showTools ? 'Klang & Aufnahme' : 'Läuft gerade'}</p>
+        <div className="flex">
+          <button
+            type="button"
+            onClick={() => setShowTools((v) => !v)}
+            aria-pressed={showTools}
+            aria-label="Klang & Aufnahme"
+            title="Equalizer und Aufnahme"
+            className={`grid size-10 place-items-center rounded-full hover:bg-white/10 ${showTools ? 'text-ember-400' : 'text-mist-100'}`}
+          >
+            <Icon name="sliders" size={20} />
+          </button>
+          <button
+            type="button"
+            onClick={() => s.toggleQueue(true)}
+            aria-label="Warteschlange öffnen"
+            className="grid size-10 place-items-center rounded-full text-mist-100 hover:bg-white/10"
+          >
+            <Icon name="queue" size={22} />
+          </button>
+        </div>
       </header>
 
-      <div className="flex min-h-0 flex-1 items-center justify-center py-6">
-        <Cover src={t.coverUrl} alt={t.albumName ? `Cover von ${t.albumName}` : ''} className="aspect-square max-h-full w-full max-w-sm shadow-2xl shadow-black/60" rounded="rounded-xl" />
-      </div>
+      {showTools ? (
+        <div className="mx-auto my-4 min-h-0 w-full max-w-sm flex-1 overflow-y-auto rounded-xl bg-ink-900/80 p-4">
+          <ToolsPanel />
+        </div>
+      ) : (
+        <div className="flex min-h-0 flex-1 items-center justify-center py-6">
+          <Cover src={t.coverUrl} alt={t.albumName ? `Cover von ${t.albumName}` : ''} className="aspect-square max-h-full w-full max-w-sm shadow-2xl shadow-black/60" rounded="rounded-xl" />
+        </div>
+      )}
 
       <div className="mx-auto w-full max-w-sm space-y-5">
         <div className="flex items-center gap-3">

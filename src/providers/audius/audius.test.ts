@@ -55,6 +55,15 @@ describe('Audius-Mapper', () => {
     expect(coverCandidates(undefined)).toEqual([]);
   });
 
+  it('setzt eine Download-Adresse nur bei Freigabe durch die Künstler:in', () => {
+    expect(mapTrack(rawTrack).downloadUrl).toBeUndefined();
+    expect(mapTrack({ ...rawTrack, is_downloadable: true, access: { stream: true, download: true } }).downloadUrl).toBe(
+      'https://api.audius.co/v1/tracks/M2l69g9/download?app_name=Tonfluss',
+    );
+    expect(mapTrack({ ...rawTrack, is_downloadable: true, is_download_gated: true }).downloadUrl).toBeUndefined();
+    expect(mapTrack({ ...rawTrack, is_downloadable: true, access: { stream: true, download: false } }).downloadUrl).toBeUndefined();
+  });
+
   it('filtert Bezahl-, gesperrte und gelöschte Titel', () => {
     expect(isPlayable(rawTrack)).toBe(true);
     expect(isPlayable({ ...rawTrack, access: { stream: false } })).toBe(false);

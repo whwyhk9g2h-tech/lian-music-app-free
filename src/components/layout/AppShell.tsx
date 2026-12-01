@@ -10,6 +10,7 @@ import FileDropOverlay from '@/components/local/FileDropOverlay';
 import PwaPrompt from '@/components/pwa/PwaPrompt';
 import NowPlaying from '@/components/player/NowPlaying';
 import { useLocalStore } from '@/store/localStore';
+import { useOfflineStore } from '@/store/offlineStore';
 import { startAudioEngine } from '@/player/audioEngine';
 import { useKeyboardShortcuts } from '@/player/useKeyboardShortcuts';
 
@@ -21,6 +22,7 @@ export default function AppShell() {
   useEffect(() => startAudioEngine(), []);
   useEffect(() => {
     void useLocalStore.getState().load();
+    void useOfflineStore.getState().load();
   }, []);
   useKeyboardShortcuts();
 

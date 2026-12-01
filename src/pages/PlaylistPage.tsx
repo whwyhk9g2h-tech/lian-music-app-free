@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import DetailHeader, { PlayAllButton, headerArtClass } from '@/components/music/DetailHeader';
 import PlaylistCover from '@/components/music/PlaylistCover';
+import OfflineBar from '@/components/music/OfflineBar';
 import SortableTrackList from '@/components/music/SortableTrackList';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import Icon from '@/components/ui/Icon';
@@ -106,6 +107,8 @@ function PlaylistView({ id }: { id: string }) {
           <Icon name="trash" size={20} />
         </button>
       </div>
+
+      <OfflineBar tracks={tracks} />
 
       {tracks.length ? (
         <>

@@ -5,7 +5,8 @@ import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import Icon from '@/components/ui/Icon';
 import { RowSkeletons } from '@/components/ui/Skeletons';
 import { AUDIO_EXTENSIONS } from '@/providers/local/metadata';
-import { useLocalStore } from '@/store/localStore';
+import { saveLocalFileToDevice, useLocalStore } from '@/store/localStore';
+import { toast } from '@/store/toastStore';
 import { useDocumentTitle } from '@/lib/hooks';
 import { formatTime } from '@/lib/format';
 import type { Track } from '@/types/music';
@@ -102,7 +103,15 @@ export default function LocalFilesPage() {
         <TrackList
           tracks={tracks}
           label="Lokale Dateien"
-          menuExtra={(t) => [{ label: 'Vom Gerät löschen', danger: true, onSelect: () => setToDelete(t) }]}
+          menuExtra={(t) => [
+            {
+              label: 'Als Datei speichern',
+              onSelect: () => {
+                void saveLocalFileToDevice(t.id.slice('local:'.length)).then((ok) => !ok && toast('Datei nicht gefunden.', 'error'));
+              },
+            },
+            { label: 'Vom Gerät löschen', danger: true, onSelect: () => setToDelete(t) },
+          ]}
         />
       ) : (
         <button
