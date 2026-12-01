@@ -65,8 +65,9 @@ export default function SearchPage() {
           setQuery(input.trim());
           inputRef.current?.blur(); // Tastatur auf dem Handy schließen
         }}
-        className="relative max-w-xl"
+        className="sticky top-0 z-20 -mx-4 bg-ink-800/95 px-4 py-3 backdrop-blur md:static md:mx-0 md:max-w-xl md:bg-transparent md:p-0 md:backdrop-blur-none"
       >
+        <div className="relative">
         <label htmlFor="search-input" className="sr-only">
           Nach Titeln, Künstlern, Alben oder Genres suchen
         </label>
@@ -81,7 +82,7 @@ export default function SearchPage() {
             if (!e.target.value.trim()) setQuery('');
           }}
           enterKeyHint="search"
-          placeholder="Was möchtest du hören? (Enter)"
+          placeholder="Song, Künstler oder Genre"
           autoComplete="off"
           className="w-full rounded-full border border-transparent bg-ink-700 py-3 pl-12 pr-12 text-base placeholder:text-mist-500 transition-colors hover:bg-ink-600 focus:border-mist-300 focus:outline-none"
         />
@@ -93,16 +94,17 @@ export default function SearchPage() {
         {busy && query !== '' && (
           <span className="absolute right-4 top-1/2 size-5 -translate-y-1/2 animate-spin rounded-full border-2 border-mist-500 border-t-ember-500" role="status" aria-label="Suche läuft" />
         )}
+        </div>
       </form>
 
       {!query && (
         <>
           {genreSources.map((p) => (
             <section key={p.id} aria-labelledby={`browse-${p.id}`}>
-              <h2 id={`browse-${p.id}`} className="mb-4 text-2xl font-bold">
-                {genreSources.length > 1 ? `Genres auf ${p.displayName}` : 'Alle Genres durchsuchen'}
+              <h2 id={`browse-${p.id}`} className="mb-3 text-xl font-bold md:mb-4 md:text-2xl">
+                {genreSources.length > 1 ? `Genres auf ${p.displayName}` : 'Genres'}
               </h2>
-              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-4 lg:grid-cols-4">
                 {p.getGenres!().map((g) => (
                   <GenreTile key={g.id} genre={g} provider={p.id} />
                 ))}

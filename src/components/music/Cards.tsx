@@ -68,10 +68,10 @@ export function GenreTile({ genre, provider }: { genre: Genre; provider: Provide
   return (
     <Link
       to={genrePath(provider, genre.id)}
-      className="group relative block aspect-[16/9] overflow-hidden rounded-xl p-4 shadow-lg shadow-black/30 transition-transform duration-200 hover:scale-[1.03]"
+      className="group relative block aspect-[2/1] overflow-hidden rounded-xl p-3 md:aspect-[16/9] md:p-4 shadow-lg shadow-black/30 transition-transform duration-200 hover:scale-[1.03]"
       style={{ background: `linear-gradient(135deg, ${genre.colors[0]}, ${genre.colors[1]})` }}
     >
-      <span className="text-lg font-bold text-white drop-shadow md:text-xl">{genre.label}</span>
+      <span className="text-base font-bold text-white drop-shadow md:text-xl">{genre.label}</span>
       <span
         aria-hidden="true"
         className="absolute -bottom-3 -right-3 size-16 rotate-12 rounded-md bg-white/15 transition-transform duration-300 group-hover:rotate-6 md:size-20"

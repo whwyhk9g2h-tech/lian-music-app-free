@@ -105,7 +105,7 @@ export default function RadioPage() {
         </label>
       </div>
 
-      <ul className="flex flex-wrap gap-2" aria-label="Genres">
+      <ul className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:overflow-visible md:px-0" aria-label="Genres">
         {RADIO_TAGS.map((t) => {
           const on = tag === t.id;
           return (
@@ -114,7 +114,7 @@ export default function RadioPage() {
                 type="button"
                 aria-pressed={on}
                 onClick={() => setTag(on ? null : t.id)}
-                className={`rounded-full px-4 py-1.5 text-sm font-semibold transition-colors ${on ? 'bg-ember-500 text-ink-950' : 'bg-ink-700 text-mist-100 hover:bg-ink-600'}`}
+                className={`shrink-0 whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-semibold transition-colors ${on ? 'bg-ember-500 text-ink-950' : 'bg-ink-700 text-mist-100 hover:bg-ink-600'}`}
               >
                 {t.label}
               </button>
