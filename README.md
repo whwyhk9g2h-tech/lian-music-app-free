@@ -87,7 +87,7 @@ Damit das reicht:
 npm run dev:full                # baut die App und startet Cloudflare lokal: http://localhost:8788
 ```
 
-Oder parallel: `npm run dev:api` (Function auf Port 8788) und `npm run dev` – Vite leitet `/api` dorthin weiter.
+`npm run dev` allein holt YouTube-Daten über die Live-App (Weiterleitung von `/api`, siehe `API_PROXY` in `vite.config.ts`). Mit eigener lokaler Function: `npm run dev:api` und `API_PROXY=http://localhost:8788 npm run dev`.
 
 ### Befehle
 

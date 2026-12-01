@@ -1,9 +1,12 @@
-export function CardSkeletons({ count = 5, round = false }: { count?: number; round?: boolean }) {
+export function CardSkeletons({ count = 5, round = false, row = false, wide = false }: { count?: number; round?: boolean; row?: boolean; wide?: boolean }) {
+  const layout = row
+    ? `no-scrollbar -mx-4 flex gap-1 overflow-hidden px-4 md:mx-0 md:grid md:px-0 [&>*]:shrink-0 md:[&>*]:w-auto ${wide ? '[&>*]:w-60 md:grid-cols-3 xl:grid-cols-4' : '[&>*]:w-40 md:grid-cols-4 lg:grid-cols-5'}`
+    : 'grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5';
   return (
-    <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5" aria-hidden="true">
+    <div className={layout} aria-hidden="true">
       {Array.from({ length: count }, (_, i) => (
-        <div key={i} className="space-y-2 rounded-lg bg-ink-900/60 p-3">
-          <div className={`skeleton aspect-square w-full ${round ? '!rounded-full' : ''}`} />
+        <div key={i} className={`space-y-2 rounded-lg p-3 ${row ? 'p-2.5' : 'bg-ink-900/60'}`}>
+          <div className={`skeleton ${wide ? 'aspect-video' : 'aspect-square'} w-full ${round ? '!rounded-full' : ''}`} />
           <div className="skeleton h-3.5 w-3/4" />
           <div className="skeleton h-3 w-1/2" />
         </div>

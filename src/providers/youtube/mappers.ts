@@ -72,7 +72,8 @@ export function mapVideo(v: YtVideo): Track {
     artistName: artist,
     artistId: v.channelId ? `youtube:${v.channelId}` : undefined,
     duration: v.duration,
-    coverUrl: v.thumbnail || `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`,
+    // mqdefault (320×180): klein, lädt schnell, immer vorhanden und ohne schwarze Balken (anders als hq/sd)
+    coverUrl: `https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`,
     sourceUrl: `https://www.youtube.com/watch?v=${v.id}`,
     releaseDate: v.publishedAt?.slice(0, 10) || undefined,
   };

@@ -51,7 +51,7 @@ describe('Mapping', () => {
       artistName: 'Dua Lipa',
       artistId: 'youtube:UCabcdefghijklmnopqrstuv',
       duration: 186,
-      coverUrl: 'https://i.ytimg.com/vi/abcdefghijk/maxresdefault.jpg',
+      coverUrl: 'https://i.ytimg.com/vi/abcdefghijk/mqdefault.jpg',
       sourceUrl: 'https://www.youtube.com/watch?v=abcdefghijk',
       releaseDate: '2023-11-10',
     });

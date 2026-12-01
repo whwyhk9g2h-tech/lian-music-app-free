@@ -36,12 +36,15 @@ export default function VideoDock() {
 
   return (
     <div
-      className={`fixed z-[45] overflow-hidden rounded-lg bg-black shadow-2xl shadow-black/60 ring-1 ring-white/10 ${place} ${visible ? '' : 'pointer-events-none invisible'}`}
+      className={`fixed z-[45] overflow-hidden rounded-xl bg-black shadow-2xl shadow-black/70 ring-1 ring-white/15 transition-opacity duration-200 ${place} ${visible ? '' : 'pointer-events-none invisible'}`}
       aria-hidden={!visible}
     >
-      <div className="flex items-center justify-between gap-2 bg-ink-950 px-2 py-1 text-xs text-mist-300">
-        <span className="truncate">
-          Über YouTube{current?.track.title ? ` · ${current.track.title}` : ''}
+      <div className="flex items-center justify-between gap-2 bg-gradient-to-r from-ink-900 to-ink-800 px-2.5 py-1.5 text-xs text-mist-300">
+        <span className="flex min-w-0 items-center gap-1.5 truncate">
+          <span className="size-1.5 shrink-0 rounded-full bg-red-500" aria-hidden="true" />
+          <span className="truncate">
+            YouTube{current?.track.title ? <span className="text-mist-100"> · {current.track.title}</span> : null}
+          </span>
         </span>
         <span className="flex shrink-0 items-center">
           {current?.track.sourceUrl && (

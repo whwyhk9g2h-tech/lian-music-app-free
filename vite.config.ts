@@ -5,6 +5,8 @@ import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { fileURLToPath, URL } from 'node:url';
 
+const API_PROXY = process.env.API_PROXY ?? 'https://lian-music-app-free.pages.dev';
+
 export default defineConfig({
   plugins: [
     react(),
@@ -74,8 +76,9 @@ export default defineConfig({
     }),
   ],
   server: {
-    // /api/* läuft lokal über "wrangler pages dev" (npm run dev:api, Port 8788) – siehe README
-    proxy: { '/api': { target: 'http://localhost:8788', changeOrigin: false } },
+    // /api/* im Dev-Server: standardmässig an die Live-App (echte YouTube-Daten ohne eigenen Schlüssel).
+    // Mit eigener lokaler Function: API_PROXY=http://localhost:8788 npm run dev (dazu npm run dev:api).
+    proxy: { '/api': { target: API_PROXY, changeOrigin: true, secure: true } },
   },
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },

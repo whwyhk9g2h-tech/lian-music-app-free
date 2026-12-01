@@ -68,7 +68,7 @@ export function GenreTile({ genre, provider }: { genre: Genre; provider: Provide
   return (
     <Link
       to={genrePath(provider, genre.id)}
-      className="group relative block aspect-[16/9] overflow-hidden rounded-lg p-4 transition-transform duration-200 hover:scale-[1.03]"
+      className="group relative block aspect-[16/9] overflow-hidden rounded-xl p-4 shadow-lg shadow-black/30 transition-transform duration-200 hover:scale-[1.03]"
       style={{ background: `linear-gradient(135deg, ${genre.colors[0]}, ${genre.colors[1]})` }}
     >
       <span className="text-lg font-bold text-white drop-shadow md:text-xl">{genre.label}</span>
@@ -77,6 +77,25 @@ export function GenreTile({ genre, provider }: { genre: Genre; provider: Provide
         className="absolute -bottom-3 -right-3 size-16 rotate-12 rounded-md bg-white/15 transition-transform duration-300 group-hover:rotate-6 md:size-20"
       />
     </Link>
+  );
+}
+
+/**
+ * Regal: am Handy waagrecht wischbar (wie bei Musik-Apps üblich), ab Tablet ein Raster.
+ * `wide` = breitere Karten für Videos (16:9).
+ */
+export function CardRow({ children, wide = false }: { children: ReactNode; wide?: boolean }) {
+  return (
+    <div
+      className={`no-scrollbar -mx-4 flex items-start snap-x snap-mandatory gap-1 overflow-x-auto scroll-px-4 px-4 pb-1 md:mx-0 md:grid md:snap-none md:overflow-visible md:px-0 md:pb-0 [&>*]:shrink-0 [&>*]:snap-start md:[&>*]:w-auto ${
+        wide
+          ? // ab Tablet höchstens zwei Reihen (3 bzw. 4 Spalten)
+            '[&>*]:w-60 md:grid-cols-3 md:[&>*:nth-child(n+7)]:hidden xl:grid-cols-4 xl:[&>*:nth-child(n+7)]:block xl:[&>*:nth-child(n+9)]:hidden'
+          : '[&>*]:w-40 md:grid-cols-4 md:[&>*:nth-child(n+9)]:hidden lg:grid-cols-5 lg:[&>*:nth-child(n+9)]:block lg:[&>*:nth-child(n+11)]:hidden'
+      }`}
+    >
+      {children}
+    </div>
   );
 }
 

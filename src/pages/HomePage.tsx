@@ -1,6 +1,6 @@
 import TrackCard from '@/components/music/TrackCard';
 import Shelf from '@/components/music/Shelf';
-import { CardGrid, GenreTile } from '@/components/music/Cards';
+import { CardRow, GenreTile } from '@/components/music/Cards';
 import ErrorState from '@/components/ui/ErrorState';
 import Cover from '@/components/ui/Cover';
 import Icon from '@/components/ui/Icon';
@@ -31,18 +31,18 @@ function RecentlyPlayed() {
       <h2 id="recent-heading" className="sr-only">
         Zuletzt gehört
       </h2>
-      <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="relative grid grid-cols-2 gap-2 lg:grid-cols-3">
         {tracks.map((t, i) => (
           <li key={t.id}>
             <button
               type="button"
               onClick={() => usePlayerStore.getState().playTracks(tracks, i)}
-              className="group flex w-full items-center gap-3 overflow-hidden rounded-md bg-ink-700/50 pr-3 text-left transition-colors hover:bg-ink-600/70"
+              className="group flex w-full items-center gap-3 overflow-hidden rounded-lg bg-white/[0.06] pr-3 text-left shadow-sm backdrop-blur transition-colors hover:bg-white/[0.12]"
               aria-label={`„${t.title}“ von ${t.artistName} abspielen`}
             >
-              <Cover src={t.coverUrl} className="size-14 shrink-0" rounded="" />
-              <span className="min-w-0 flex-1 truncate font-semibold">{t.title}</span>
-              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-ember-500 text-ink-950 opacity-0 shadow transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+              <Cover src={t.coverUrl} className="size-12 shrink-0 md:size-14" rounded="" />
+              <span className="line-clamp-2 min-w-0 flex-1 text-xs font-semibold leading-tight md:text-sm">{t.title}</span>
+              <span className="hidden size-9 shrink-0 place-items-center rounded-full bg-ember-500 text-ink-950 opacity-0 md:grid shadow transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
                 <Icon name="play" size={16} />
               </span>
             </button>
@@ -53,15 +53,15 @@ function RecentlyPlayed() {
   );
 }
 
-function TrackShelf({ shelf }: { shelf: ShelfDef }) {
-  const res = useAsync((signal) => shelf.load({ limit: 10, signal }), [shelf.id]);
+function TrackShelf({ shelf, wide }: { shelf: ShelfDef; wide: boolean }) {
+  const res = useAsync((signal) => shelf.load({ limit: 12, signal }), [shelf.id]);
   return (
-    <Shelf id={`${shelf.id}-heading`} title={shelf.title} loading={res.loading} error={res.error} onRetry={res.reload} empty={res.data?.length === 0}>
-      <CardGrid>
-        {res.data?.map((t, i) => (
+    <Shelf id={`${shelf.id}-heading`} title={shelf.title} loading={res.loading} error={res.error} onRetry={res.reload} empty={res.data?.length === 0} row wide={wide}>
+      <CardRow wide={wide}>
+        {res.data?.slice(0, 12).map((t, i) => (
           <TrackCard key={t.id} tracks={res.data!} index={i} />
         ))}
-      </CardGrid>
+      </CardRow>
     </Shelf>
   );
 }
@@ -83,7 +83,7 @@ function ProviderShelves({ provider }: { provider: MusicProvider }) {
   return (
     <>
       {shelves.map((s) => (
-        <TrackShelf key={s.id} shelf={s} />
+        <TrackShelf key={s.id} shelf={s} wide={provider.playback === 'youtube'} />
       ))}
     </>
   );
@@ -96,7 +96,15 @@ export default function HomePage() {
 
   return (
     <div className="space-y-10">
-      <h1 className="text-3xl font-bold tracking-tight md:text-4xl">{greeting()}</h1>
+      <header className="relative">
+        {/* weicher Farbschimmer hinter der Begrüssung */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-10 left-0 h-56 w-full max-w-3xl bg-[radial-gradient(45%_60%_at_15%_40%,rgba(255,138,76,0.22),transparent),radial-gradient(40%_60%_at_60%_30%,rgba(139,124,246,0.28),transparent)] blur-2xl"
+        />
+        <h1 className="relative text-3xl font-extrabold tracking-tight md:text-5xl">{greeting()}</h1>
+        <p className="relative mt-1.5 text-mist-300">Was möchtest du heute hören?</p>
+      </header>
       <RecentlyPlayed />
 
       {sources.map((p) => (
